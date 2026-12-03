@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { apiRequest } from '../utils/api.js';
+import NewTaskForm from '../components/NewTaskForm';
 
 function ProjectDetailsPage() {
   /*
@@ -10,6 +11,7 @@ function ProjectDetailsPage() {
 
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -32,7 +34,7 @@ function ProjectDetailsPage() {
         ]);
 
         setProject(projectData);
-        
+
         setTasks(taskData);
       } catch (err) {
         /* 
@@ -55,6 +57,11 @@ function ProjectDetailsPage() {
     */
   }, [id]);
 
+    // create task, and new array with the new task last
+  function handleTaskCreated(task) {
+    setTasks((prev) => [...prev, task]);
+  }
+
   if (loading) {
     return <p>Loading project...</p>;
   }
@@ -74,6 +81,8 @@ function ProjectDetailsPage() {
 
       <h1>{project.name}</h1>
       <p>{project.description}</p>
+
+      <NewTaskForm projectId={project._id} onTaskCreated={handleTaskCreated} />
 
       <h2>Tasks</h2>
 

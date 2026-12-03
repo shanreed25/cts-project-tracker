@@ -56,7 +56,7 @@ function App() {
           <Route
             path="/admin"
             element={
-              user?.role === "admin" ? <AdminPage /> : <Navigate to="/" />
+              user?.role === "admin" ? <AdminPage currentUser={user} /> : <Navigate to="/" />
             }
           />
           <Route

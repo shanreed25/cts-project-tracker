@@ -30,7 +30,7 @@ The app runs at `http://localhost:5173`.
 | Path        | Page           | Status       |
 | :---------- | :------------- | :----------- |
 | `/`         | `HomePage`     | placeholder  |
-| `/login`    | `LoginPage`    | placeholder  |
+| `/login`    | `LoginPage`    | Done         |
 | `/register` | `RegisterPage` | placeholder  |
 | `/admin`    | `AdminPage`    | placeholder  |
 | `*`         | `NotFoundPage` | placeholder  |

@@ -7,6 +7,10 @@
       body: { email, password },
     });
 */
+
+const BASE_API_URL = import.meta.env.VITE_API_URL
+
+
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const headers = {};
 
@@ -24,7 +28,7 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
     path is the URL after the domain, like '/api/users/login'
     this becomes http://localhost:3000/api/...
   */
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${BASE_API_URL}${path}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,

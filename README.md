@@ -7,22 +7,11 @@ CTS Project Tracker is a full-stack MERN app for managing student projects in Cr
 
 The app has three roles. Instructors create projects for students, either from scratch or from a reusable template such as YouTube Channel Assets, and assign each project to a student. Students log in to their own dashboard, work on assigned projects, and create projects of their own. An admin manages accounts and decides who is an instructor. Admins can also do everything an instructor can. Projects are not tied to one subject: a project can be a YouTube channel brand, a website, a game, an animation, or anything else.
  
-Every project holds tasks with a title, description, and status (To Do, In Progress, Done), so instructors and students can both see progress at a glance. The app meets every Pro-Tasker feature and requirement, so the standard rubric can grade the app without changes.
- 
-## Mapping to Pro-Tasker requirements
- 
-Every required Pro-Tasker feature has a direct match, and the instructor-to-student assignment completes the collaboration stretch goal.
- 
-| Pro-Tasker requirement | CTS Class Tracker version |
-| --- | --- |
-| User management (register, log in, log out) | Users register and log in with JWT auth; every new account is a student, and an admin assigns the instructor and admin roles |
-| Project CRUD, owner only | Whoever creates a project owns the project; only the owner can edit details or delete |
-| Task CRUD with title, description, status | Tasks inside any project, with To Do, In Progress, Done |
-| Collaboration (stretch) | An instructor assigns a project to a student, who becomes a collaborator and can view the project and update its tasks |
+Every project holds tasks with a title, description, and status (To Do, In Progress, Done), so instructors and students can both see progress at a glance.
  
 ## Planned features
  
-The required features come first, then student assignment and templates, then the extras only after deployment works.
+> The required features come first, then student assignment and templates, then the extras only after deployment works.
  
 **Required (all roles)**
  

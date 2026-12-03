@@ -12,7 +12,7 @@ const taskSchema = new Schema(
     description: {
       type: String,
       trim: true,
-      required: [true, 'Project description is required'],
+      required: [true, 'Task description is required'],
     },
     status: {
       type: String,

@@ -1,4 +1,4 @@
-# CTS Class Tracker: MERN Capstone Proposal
+# CTS Class Tracker
 
  
 ## Project description

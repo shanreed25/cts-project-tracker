@@ -8,12 +8,12 @@
 
 | Field      | Type   | Rules                                                           |
 | :--------- | :----- | :-------------------------------------------------------------- |
-| `username` | String | required, trimmed                                               |
+| `username` | String | required, unique, trimmed                                       |
 | `email`    | String | required, unique, lowercase, valid format                       |
-| `password` | String | required, min 8 characters, max 72 characters hashed            |
+| `password` | String | required, min 8 characters, max 72 characters, hashed            |
 | `role`     | String | one of `admin`, `instructor`, `student`; defaults to `student`  |
 
-- the password field uses `select: false` which means it is excluded from queries, and it isn't returned unless you ask for it with `.select('+password')`
+- The password field uses `select: false` which means it is excluded from queries, and it isn't returned unless you ask for it with `.select('+password')`
 
 
 ### Project
@@ -42,11 +42,17 @@
 | :----- | :-------------------- | :----------------------------------------------- | :------ |
 | POST   | `/api/users/register` | Create a user                                    | 201     |
 | POST   | `/api/users/login`    | Verify email and password                        | 200     |
+| GET    | `/api/users`          | List all users (admin only)                      | 200     |
+| PATCH  | `/api/users/:id/role` | Change a user's role (admin only)                | 200     |
 
 - Register body: `{ "username": "...", "email": "...", "password": "..." }`
 - Register response: `{ "token": "......", "user": {....} }`
 - Login body: `{ "email": "...", "password": "..." }`
 - Login response: `{ "message": "Login successful","token": "......", "user": {....} }`
+- Change role body: `{ "role": "admin" | "instructor" | "student" }`
+- Change role response: the updated user `{....}`
+- `GET /api/users` and `PATCH /api/users/:id/role` need a token from an admin account. Other roles get `403`.
+- An admin cannot remove their own admin role (`400`).
 
 
 ### Projects
@@ -70,3 +76,25 @@
 | GET    | `/api/projects/:projectId/tasks` | List all tasks in a project that belong to the logged in user    | 200     |
 | PUT    | `/api/tasks/:taskId`             | Update a task that belong to the logged in user                  | 200     |
 | DELETE | `/api/tasks/:taskId`             | Delete a task that belong to the logged in user                  | 200     |
+
+
+
+## Roles
+
+> Every user has a `role` of `admin`, `instructor`, or `student`. To add a `role` of `admin`, `instructor` the user must already be registered
+
+- New accounts from `/api/users/register` are always `student`. A `role` sent in the register body is ignored.
+- Only an admin can change a user's role, using `PATCH /api/users/:id/role`.
+- The role is stored in the login token. After a role change, the user has to log in again for the new role to apply.
+
+| Status | Meaning                                              |
+| :----- | :--------------------------------------------------- |
+| 401    | No token, or the token is invalid or expired         |
+| 403    | Logged in, but the account's role is not allowed     |
+
+
+## Scripts
+
+### Set a user's role
+
+> Sets the role of an existing user from the command line. Use this to create the first admin, since the role route itself requires an admin.

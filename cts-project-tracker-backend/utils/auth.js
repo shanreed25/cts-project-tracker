@@ -46,3 +46,24 @@ export function authMiddleware(req, res, next) {
     return res.status(401).json({ message });
   }
 }
+
+/*
+   middleware that only lets certain roles through
+   only adimn: requireRole('admin')
+   only admin or instructor: requireRole('admin', 'instructor')
+   ...roles: gathers all the arguments into an array
+*/
+export function requireRole(...roles) {
+  // returns the middleware function that will be called
+  return (req, res, next) => {
+    // authMiddleware runs first and sets req.user from the token.
+    // If req.user's role is not in the allowed list, stop here.
+    // 403 means "logged in, but not allowed"
+    if (!roles.includes(req.user?.role)) {
+      return res.status(403).json({ message: 'You do not have permission to do that' });
+    }
+
+    // role is allowed, so move on to the route handler.
+    next();
+  };
+}

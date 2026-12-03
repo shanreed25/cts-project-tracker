@@ -10,6 +10,9 @@ export default function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: 'Validation failed', errors });
   }
 
+  /*
+    if the id is not a valid ObjectId, Mongoose throws a CastError
+  */
   if (err.name === 'CastError') {
     return res.status(400).json({ message: 'Invalid id' });
   }

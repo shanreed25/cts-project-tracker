@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api.js";
-import NewProjectForm from "../components/NewProjectForm.jsx";
+import { Link } from 'react-router';
+import NewProjectForm from "../components/NewProjectForm";
 
 function HomePage({ user }) {
   const [projects, setProjects] = useState([]);
@@ -54,7 +55,7 @@ function HomePage({ user }) {
         <ul>
           {projects.map((project) => (
             <li key={project._id}>
-              <h3>{project.name}</h3>
+              <Link to={`/projects/${project._id}`}>{project.name}</Link>
               <p>{project.description}</p>
             </li>
           ))}

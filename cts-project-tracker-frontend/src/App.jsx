@@ -1,9 +1,10 @@
 import { Routes, Route, Navigate } from "react-router";
-import HomePage from "./pages/HomePage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import RegisterPage from "./pages/RegisterPage.jsx";
-import AdminPage from "./pages/AdminPage.jsx";
-import NotFoundPage from "./pages/NotFoundPage.jsx";
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import AdminPage from "./pages/AdminPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import ProjectDetailsPage from "./pages/ProjectDetailsPage";
 import NavBar from "./components/NavBar";
 import { useState } from "react";
 
@@ -51,12 +52,28 @@ function App() {
           />
           <Route
             path="/register"
-            element={!isLoggedIn ? <RegisterPage setUser={setUser} /> : <Navigate to="/" />}
+            element={
+              !isLoggedIn ? (
+                <RegisterPage setUser={setUser} />
+              ) : (
+                <Navigate to="/" />
+              )
+            }
           />
           <Route
             path="/admin"
             element={
-              user?.role === "admin" ? <AdminPage currentUser={user} /> : <Navigate to="/" />
+              user?.role === "admin" ? (
+                <AdminPage currentUser={user} />
+              ) : (
+                <Navigate to="/" />
+              )
+            }
+          />
+          <Route
+            path="/projects/:id"
+            element={
+              isLoggedIn ? <ProjectDetailsPage /> : <Navigate to="/login" />
             }
           />
           <Route

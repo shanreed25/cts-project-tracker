@@ -10,34 +10,41 @@
 
 ## Getting started
 
+> The backend must be running first (see the backend README).
+
 ```
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-The app runs at `http://localhost:5173`.
+**The app runs at `http://localhost:5173`**
 
-| Script            | What it does                              |
-| :---------------- | :---------------------------------------- |
-| `npm run dev`     | Start the development server              |
-| `npm run build`   | Build the app for production into `dist/` |
-| `npm run preview` | Serve the production build locally        |
-| `npm run lint`    | Check the code with Oxlint                |
+| Variable       | What it is                                          |
+| :------------- | :-------------------------------------------------- |
+| `VITE_API_URL` | Backend base URL, `http://localhost:3000` in dev    |
+
+Vite reads `.env` only when it starts, so restart `npm run dev` after changing it.
 
 
-## Routes
-
-| Path        | Page           | Status       |
-| :---------- | :------------- | :----------- |
-| `/`         | `HomePage`     | placeholder  |
-| `/login`    | `LoginPage`    | Done         |
-| `/register` | `RegisterPage` | placeholder  |
-| `/admin`    | `AdminPage`    | placeholder  |
-| `*`         | `NotFoundPage` | placeholder  |
+| Path        | Page           | Who can see it  | If not allowed          | Status      |
+| :---------- | :------------- | :-------------- | :---------------------- | :---------- |
+| `/`         | `HomePage`     | Logged in       | Redirect to `/login`    | placeholder |
+| `/login`    | `LoginPage`    | Logged out      | Redirect to `/`         | Done        |
+| `/register` | `RegisterPage` | Logged out      | Redirect to `/`         | placeholder |
+| `/admin`    | `AdminPage`    | Admins          | Redirect to `/`         | placeholder |
+| `*`         | `NotFoundPage` | Logged in       | Redirect to `/login`    | placeholder |
 
 - `BrowserRouter` wraps the app in `src/main.jsx`, and the routes are defined in `src/App.jsx`.
-- Page components live in `src/pages/`.
-- Links between pages use `<Link>` instead of `<a>`, so the page does not reload and React state is kept.
+- Every route is nested inside a layout route that renders `NavBar`; the current page appears in NavBar's `<Outlet />`.
+- Nav links use `<NavLink>`, so the page does not reload and React state is kept.
+
+## Login state
+
+- On login, the token and user are saved to localStorage (`token`, `user`), and `App` keeps the user in state.
+- `App` reads the saved user on load, so a refresh keeps the user logged in.
+- Log out removes both localStorage keys and sets the user to `null`.
+- The `/admin` check in the frontend only hides the page; the backend enforces the admin role on every admin request.
 
 
 ## Folder structure
@@ -45,6 +52,8 @@ The app runs at `http://localhost:5173`.
 ```
 src/
   main.jsx        renders App inside BrowserRouter
-  App.jsx         navigation and route definitions
-  pages/          one component per page
+  App.jsx         user state, logout, and route definitions
+  components/     
+  pages/       
+  utils/api.js    
 ```

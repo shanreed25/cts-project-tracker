@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { apiRequest } from '../utils/api.js';
 
-function LoginPage() {
+function LoginPage({setUser}) {
   /*
    react state holds what is typed in each field because they are controlled inputs
    adding value={email} or value={password} makes them controlled input
@@ -29,6 +29,9 @@ function LoginPage() {
 
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
+
+      // updates the App state and makes App re-render with isLoggedIn true
+      setUser(data.user);
 
       navigate('/');
     } catch (err) {

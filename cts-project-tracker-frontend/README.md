@@ -30,7 +30,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 
 | Path        | Page           | Who can see it  | If not allowed          | Status      |
 | :---------- | :------------- | :-------------- | :---------------------- | :---------- |
-| `/`         | `HomePage`     | Logged in       | Redirect to `/login`    | placeholder |
+| `/`         | `HomePage`     | Logged in       | Redirect to `/login`    | In Progress |
 | `/login`    | `LoginPage`    | Logged out      | Redirect to `/`         | Done        |
 | `/register` | `RegisterPage` | Logged out      | Redirect to `/`         | Done |
 | `/admin`    | `AdminPage`    | Admins          | Redirect to `/`         | Done        |
@@ -56,6 +56,15 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 - On success, the new user is logged in right away and sent to `/`.
 - If the backend rejects the form, the page shows its message, plus a list of field messages for validation errors.
 
+
+## Home page (dashboard)
+
+- Greets the user and lists their own projects from `GET /api/projects`. The backend only returns projects the user owns.
+- `NewProjectForm` (in `src/components/`) creates a project with `POST /api/projects`. Name and description are both required.
+- After the backend saves the project, the form calls HomePage's `onProjectCreate` prop with it, and HomePage adds it to the list without loading the list again.
+- Planned: the dashboard will look different for each role (admin, instructor, student). Every role keeps their own project list.
+
+
 ## Admin page
 
 - Lists every user (username, email, role) from `GET /api/users`.
@@ -68,7 +77,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 
 - `apiRequest` in `src/utils/api.js` throws an `Error` when the response is not OK. `err.message` is the backend's message, and `err.errors` is the list of validation messages (or an empty array).
 - Each page catches the error, saves the message in state, and shows it with `role="alert"`.
-- See [ERROR-FLOW.md](../ERROR-FLOW.md) for how errors move from the backend to the page.
+- Each page or form catches the error, saves the message in state, and shows it with `role="alert"`.
 
 ## Folder structure
 
@@ -77,6 +86,13 @@ src/
   main.jsx        renders App inside BrowserRouter
   App.jsx         user state, logout, and route definitions
   components/
+    NavBar.jsx
+    NewProjectForm.jsx
   pages/
+    HomePage.jsx
+    AdminPage.jsx
+    RegisterPage.jsx
+    LoginPage.jsx
+    NotFoundPage.jsx
   utils/api.js
 ```

@@ -1,17 +1,18 @@
-import { useEffect, useState } from 'react';
-import { apiRequest } from '../utils/api.js';
+import { useEffect, useState } from "react";
+import { apiRequest } from "../utils/api.js";
+import NewProjectForm from "../components/NewProjectForm.jsx";
 
 function HomePage({ user }) {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function getProjects() {
       try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem("token");
 
-        const data = await apiRequest('/api/projects', { token });
+        const data = await apiRequest("/api/projects", { token });
 
         setProjects(data);
       } catch (err) {
@@ -23,6 +24,14 @@ function HomePage({ user }) {
 
     getProjects();
   }, []);
+
+  /*
+    after the backend saves a project
+    add the new project to the end of the list
+  */
+  function handleProjectCreated(project) {
+    setProjects((prev) => [...prev, project]);
+  }
 
   if (loading) {
     return <p>Loading projects...</p>;
@@ -36,8 +45,9 @@ function HomePage({ user }) {
     <>
       <h1>Welcome, {user.username}</h1>
 
-      <h2>My projects</h2>
+      <NewProjectForm onProjectCreated={handleProjectCreated} />
 
+      <h2>My projects</h2>
       {projects.length === 0 ? (
         <p>You have no projects yet.</p>
       ) : (

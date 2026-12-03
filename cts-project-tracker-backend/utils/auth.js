@@ -13,6 +13,11 @@ export function signToken(user) {
     _id: user._id.toString(),
     username: user.username,
     email: user.email,
+    /*
+      role saved inside the token so authMiddleware can put it on req.user
+      after a role change the user has to log in again to get a token with the new role
+    */
+    role: user.role,
   };
 
   return jwt.sign(payload, secret, { expiresIn: EXPIRES_IN });

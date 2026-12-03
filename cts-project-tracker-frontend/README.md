@@ -32,7 +32,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 | :---------- | :------------- | :-------------- | :---------------------- | :---------- |
 | `/`         | `HomePage`     | Logged in       | Redirect to `/login`    | placeholder |
 | `/login`    | `LoginPage`    | Logged out      | Redirect to `/`         | Done        |
-| `/register` | `RegisterPage` | Logged out      | Redirect to `/`         | placeholder |
+| `/register` | `RegisterPage` | Logged out      | Redirect to `/`         | Done |
 | `/admin`    | `AdminPage`    | Admins          | Redirect to `/`         | Done        |
 | `*`         | `NotFoundPage` | Logged in       | Redirect to `/login`    | placeholder |
 
@@ -42,11 +42,19 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 
 ## Login state
 
-- On login, the token and user are saved to localStorage (`token`, `user`), and `App` keeps the user in state.
+- On login or register, the token and user are saved to localStorage (`token`, `user`), and `App` keeps the user in state.
 - `App` reads the saved user on load, so a refresh keeps the user logged in.
 - Log out removes both localStorage keys and sets the user to `null`.
 - The `/admin` check in the frontend only hides the page; the backend enforces the admin role on every admin request.
 - `App` passes the user to pages that need it as props (for example `currentUser` on `AdminPage`).
+
+## Register page
+
+- Sends username, email, and password to `POST /api/users/register`. Every new account is a student.
+- The confirm password field is only checked in the browser; it is never sent to the backend.
+- `minLength` and `maxLength` on the password input match the User model (8 to 72 characters).
+- On success, the new user is logged in right away and sent to `/`.
+- If the backend rejects the form, the page shows its message, plus a list of field messages for validation errors.
 
 ## Admin page
 
@@ -55,6 +63,12 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 - The logged-in admin's own dropdown is disabled, since the backend does not let an admin remove their own admin role.
 - A role change applies the next time that user logs in, because the role is stored in their token.
 - The role list in `AdminPage.jsx` (`ROLES`) is a copy of `ROLES` in the backend's `models/User.js`. Update both if the roles change.
+
+## Errors
+
+- `apiRequest` in `src/utils/api.js` throws an `Error` when the response is not OK. `err.message` is the backend's message, and `err.errors` is the list of validation messages (or an empty array).
+- Each page catches the error, saves the message in state, and shows it with `role="alert"`.
+- See [ERROR-FLOW.md](../ERROR-FLOW.md) for how errors move from the backend to the page.
 
 ## Folder structure
 

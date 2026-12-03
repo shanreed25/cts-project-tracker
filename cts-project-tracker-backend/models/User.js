@@ -2,6 +2,10 @@ import { Schema, model } from 'mongoose';
 import bcrypt from 'bcrypt';
 import validator from 'validator';
 
+
+//so the schema, the script, and the route all use the same list
+export const ROLES = ['admin', 'instructor', 'student'];
+
 const userSchema = new Schema(
   {
     username: {
@@ -31,8 +35,8 @@ const userSchema = new Schema(
     role: {
       type: String,
       enum: {
-        values: ['admin', 'instructor', 'student'],
-        message: '{VALUE} is not a valid role',
+        values: ROLES,
+        message: '{VALUE} is not a valid role',//Mongoose replaces {VALUE} with the value that was rejected.
       },
       default: 'student',
       lowercase: true,

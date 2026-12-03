@@ -51,7 +51,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 ## Register page
 
 - Sends username, email, and password to `POST /api/users/register`. Every new account is a student.
-- The confirm password field is only checked in the browser; it is never sent to the backend.
+- The confirm password field is only checked in the browser.
 - `minLength` and `maxLength` on the password input match the User model (8 to 72 characters).
 - On success, the new user is logged in right away and sent to `/`.
 - If the backend rejects the form, the page shows its message, plus a list of field messages for validation errors.

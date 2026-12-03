@@ -1,0 +1,42 @@
+/*
+  function for every request to the backend
+  the token is added as an Authorization header when given
+  usage:
+  apiRequest('/api/users/login', {
+      method: 'POST',
+      body: { email, password },
+    });
+*/
+export async function apiRequest(path, { method = 'GET', body, token } = {}) {
+  const headers = {};
+
+  // only send Content-Type if there is a body
+  if (body) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  // authMiddleware expects a "Bearer <token>"
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  /*
+    path is the URL after the domain, like '/api/users/login'
+    this becomes http://localhost:3000/api/...
+  */
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+
+  const data = await response.json();
+
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Something went wrong');
+  }
+
+  return data;
+}

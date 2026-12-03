@@ -38,8 +38,14 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const data = await response.json();
 
 
-  if (!response.ok) {
-    throw new Error(data.message || 'Something went wrong');
+    if (!response.ok) {
+    const error = new Error(data.message || 'Something went wrong');
+    /* 
+    validation failures send an array of messages, one for each field
+    user data.errors so the form can show exactly what went wrong
+    */
+    error.errors = data.errors || [];
+    throw error;
   }
 
   return data;

@@ -51,7 +51,7 @@ function App() {
           />
           <Route
             path="/register"
-            element={!isLoggedIn ? <RegisterPage /> : <Navigate to="/" />}
+            element={!isLoggedIn ? <RegisterPage setUser={setUser} /> : <Navigate to="/" />}
           />
           <Route
             path="/admin"

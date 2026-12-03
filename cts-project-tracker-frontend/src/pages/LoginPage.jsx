@@ -15,8 +15,8 @@ function LoginPage({setUser}) {
   // useNavigate returns a function that changes the URL
   const navigate = useNavigate();
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function handleSubmit(e) {
+    e.preventDefault();
     setError('');
     setLoading(true);
 

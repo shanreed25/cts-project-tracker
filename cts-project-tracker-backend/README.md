@@ -1,5 +1,19 @@
-# Task Master
+# CTS Project Tracker: Backend
 **A backend REST API that handles user accounts, project management, and individual tasks.**
+
+
+## Environment variables
+
+Copy `.env.example` to `.env` and fill in the values.
+
+| Variable         | What it is                                                     |
+| :--------------- | :------------------------------------------------------------- |
+| `MONGO_URI`      | MongoDB Atlas connection string                                |
+| `PORT`           | Port the API runs on (default `3000`)                          |
+| `JWT_SECRET`     | Long random string used to sign tokens                         |
+| `JWT_EXPIRES_IN` | How long a token lasts, such as `1h`                           |
+| `CLIENT_URL`     | Frontend URL allowed by CORS, `http://localhost:5173` in dev (no trailing slash) |
+
 
 
 ## Data models
@@ -21,7 +35,7 @@
 | Field         | Type                  | Rules                          |
 | :------------ | :-------------------- | :----------------------------- |
 | `name`        | String                | required, trimmed              |
-| `description` | String                | optional                       |
+| `description` | String                | required, trimmed                      |
 | `user`        | ObjectId ref `User`   | required, set from `req.user`  |
 
 ### Task
@@ -29,7 +43,7 @@
 | Field         | Type                     | Rules                                                  |
 | :------------ | :----------------------- | :----------------------------------------------------- |
 | `title`       | String                   | required, trimmed                                      |
-| `description` | String                   | optional                                               |
+| `description` | String                   | required, trimmed                                              |
 | `status`      | String                   | enum: `To Do`, `In Progress`, `Done`; default `To Do`  |
 | `project`     | ObjectId ref `Project`   | required, set from the `:projectId` route parameter    |
 
@@ -98,3 +112,4 @@
 ### Set a user's role
 
 > Sets the role of an existing user from the command line. Use this to create the first admin, since the role route itself requires an admin.
+- `npm run set-role -- <email> <admin|instructor|student>`

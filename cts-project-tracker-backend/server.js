@@ -13,7 +13,7 @@ app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
 app.get('/', (req, res) => {
-    res.send("Task Master")
+    res.send("Project Tracker")
 })
 
 app.use(routes);

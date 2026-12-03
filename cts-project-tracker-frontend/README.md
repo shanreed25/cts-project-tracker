@@ -26,6 +26,7 @@ npm run dev
 
 Vite reads `.env` only when it starts, so restart `npm run dev` after changing it.
 
+## Routes
 
 | Path        | Page           | Who can see it  | If not allowed          | Status      |
 | :---------- | :------------- | :-------------- | :---------------------- | :---------- |
@@ -53,7 +54,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 src/
   main.jsx        renders App inside BrowserRouter
   App.jsx         user state, logout, and route definitions
-  components/     
-  pages/       
-  utils/api.js    
+  components/
+  pages/
+  utils/api.js
 ```

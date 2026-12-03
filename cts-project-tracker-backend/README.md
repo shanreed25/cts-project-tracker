@@ -6,11 +6,14 @@
 
 ### User
 
-| Field      | Type   | Rules                                                    |
-| :--------- | :----- | :------------------------------------------------------- |
-| `username` | String | required, trimmed                                        |
-| `email`    | String | required, unique, lowercase, valid format                |
-| `password` | String | required, min 8 characters, max 72 characters hashed     |
+| Field      | Type   | Rules                                                           |
+| :--------- | :----- | :-------------------------------------------------------------- |
+| `username` | String | required, trimmed                                               |
+| `email`    | String | required, unique, lowercase, valid format                       |
+| `password` | String | required, min 8 characters, max 72 characters hashed            |
+| `role`     | String | one of `admin`, `instructor`, `student`; defaults to `student`  |
+
+- the password field uses `select: false` which means it is excluded from queries, and it isn't returned unless you ask for it with `.select('+password')`
 
 
 ### Project

@@ -28,6 +28,16 @@ const userSchema = new Schema(
       maxlength: [72, 'Password must be 72 characters or fewer'],
       select: false,
     },
+    role: {
+      type: String,
+      enum: {
+        values: ['admin', 'instructor', 'student'],
+        message: '{VALUE} is not a valid role',
+      },
+      default: 'student',
+      lowercase: true,
+      trim: true,
+    },
   },
 );
 

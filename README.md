@@ -1,11 +1,11 @@
-# CTS Class Tracker
+# CTS Project Tracker
 
  
 ## Project description
  
-CTS Class Tracker is a full-stack MERN app for managing student projects in Creative Tech Studio, my youth program where kids learn coding and AI by building digital projects.
- 
-The app has two roles. Instructors create projects for students, either from scratch or from a reusable template such as YouTube Channel Assets, and assign each project to a student. Students log in to their own dashboard, work on assigned projects, and create projects of their own. Projects are not tied to one subject: a project can be a YouTube channel brand, a website, a game, an animation, or anything else.
+CTS Project Tracker is a full-stack MERN app for managing student projects in Creative Tech Studio, my youth program where kids learn coding and AI by building digital projects.
+
+The app has three roles. Instructors create projects for students, either from scratch or from a reusable template such as YouTube Channel Assets, and assign each project to a student. Students log in to their own dashboard, work on assigned projects, and create projects of their own. An admin manages accounts and decides who is an instructor. Admins can also do everything an instructor can. Projects are not tied to one subject: a project can be a YouTube channel brand, a website, a game, an animation, or anything else.
  
 Every project holds tasks with a title, description, and status (To Do, In Progress, Done), so instructors and students can both see progress at a glance. The app meets every Pro-Tasker feature and requirement, so the standard rubric can grade the app without changes.
  
@@ -15,7 +15,7 @@ Every required Pro-Tasker feature has a direct match, and the instructor-to-stud
  
 | Pro-Tasker requirement | CTS Class Tracker version |
 | --- | --- |
-| User management (register, log in, log out) | Instructors and students register and log in with JWT auth; each user has a role |
+| User management (register, log in, log out) | Users register and log in with JWT auth; every new account is a student, and an admin assigns the instructor and admin roles |
 | Project CRUD, owner only | Whoever creates a project owns the project; only the owner can edit details or delete |
 | Task CRUD with title, description, status | Tasks inside any project, with To Do, In Progress, Done |
 | Collaboration (stretch) | An instructor assigns a project to a student, who becomes a collaborator and can view the project and update its tasks |
@@ -24,16 +24,23 @@ Every required Pro-Tasker feature has a direct match, and the instructor-to-stud
  
 The required features come first, then student assignment and templates, then the extras only after deployment works.
  
-**Required (both roles)**
+**Required (all roles)**
  
-- Register, log in, and log out, with the session kept in a JWT and a role of instructor or student
+- Register, log in, and log out, with the session kept in a JWT; every new account starts as a student
 - Dashboard listing projects the user owns
 - Create, view, edit, and delete a project (title, category, description); category is open text, not limited to YouTube
 - Project details page with the project's tasks
 - Create, edit, and delete tasks with title, description, and status
 - Loading and error messages on every request
 - Responsive layout for desktop, tablet, and phone
- 
+
+**Admin features**
+
+- Admin page listing all users, with a dropdown to change each user's role (admin, instructor, student)
+- Only admins can see the admin page or call the admin routes
+- An admin cannot remove their own admin role, so the app always keeps at least one admin
+- The first admin is created from the command line with `npm run set-role -- <email> admin`
+
 **Instructor and student features (collaboration goal)**
  
 - Instructor assigns a project to a student by email; the student becomes a collaborator
@@ -41,7 +48,7 @@ The required features come first, then student assignment and templates, then th
 - Students can view assigned projects and update task status and details, but cannot edit project details or delete the project
 - Instructor dashboard shows which student each assigned project belongs to
  
-**Templates (instructor only)**
+**Templates (instructors and admins)**
  
 - Instructor saves a project as a template with a set of starter tasks
 - Templates list on the instructor dashboard (for example, YouTube Channel Assets, Website Starter, Animation Short)
@@ -60,13 +67,13 @@ The stack is the standard MERN setup from the course, starting from my TaskMaste
 | --- | --- |
 | Database | MongoDB Atlas with Mongoose |
 | Backend | Node.js, Express, JWT (jsonwebtoken), bcrypt, dotenv, cors |
-| Frontend | React with Vite, react-router-dom, Context API for auth, fetch or Axios |
+| Frontend | React with Vite, React Router (`react-router`), Context API for auth, fetch or Axios |
 | Styling | CSS with variables for the CTS brand colors (orange, teal, navy) |
 | Deployment | Render Web Service (backend) and Render Static Site (frontend) |
  
 **Mongoose models**
  
-- **User:** name, email (unique), password (hashed with bcrypt in a pre-save hook), role (enum: instructor, student)
+- **User:** username (unique), email (unique), password (hashed with bcrypt in a pre-save hook), role (enum: admin, instructor, student; default student)
 - **Project:** title, category (open text), description, owner (ref User), collaborators (array of ref User), isTemplate (boolean, default false)
 - **Task:** title, description, status (enum: To Do, In Progress, Done), project (ref Project)
  
@@ -75,7 +82,7 @@ Backend folders follow the required split: models, routes, controllers, and midd
 - **Auth:** verifies the JWT and attaches the user to the request
 - **Ownership:** only the project owner can edit project details or delete the project
 - **Access:** the owner or a collaborator can view the project and manage its tasks
-- **Role:** only instructors can create templates, use templates, or assign projects
+- **Role:** only admins can list users and change roles; only instructors and admins can create templates, use templates, or assign projects
  
 ## API endpoints
  
@@ -83,16 +90,18 @@ All project and task routes require a valid JWT plus the ownership, access, or r
  
 | Method | Endpoint | Purpose | Access |
 | --- | --- | --- | --- |
-| POST | /api/users/register | Create an account with a role | Public |
+| POST | /api/users/register | Create an account (always a student) | Public |
 | POST | /api/users/login | Log in and receive a JWT | Public |
+| GET | /api/users | List all users | Admin |
+| PATCH | /api/users/:id/role | Change a user's role | Admin |
 | GET | /api/projects | List owned projects and assigned projects | Logged in |
 | POST | /api/projects | Create a project | Logged in |
 | GET | /api/projects/:id | Get one project | Owner or collaborator |
 | PUT | /api/projects/:id | Update project details | Owner |
 | DELETE | /api/projects/:id | Delete a project and its tasks | Owner |
-| POST | /api/projects/:id/assign | Assign a project to a student by email | Instructor owner |
-| GET | /api/templates | List the instructor's templates | Instructor |
-| POST | /api/templates/:id/use | Copy a template and its tasks into a new project | Instructor |
+| POST | /api/projects/:id/assign | Assign a project to a student by email | Instructor or admin, and owner |
+| GET | /api/templates | List the user's templates | Instructor or admin |
+| POST | /api/templates/:id/use | Copy a template and its tasks into a new project | Instructor or admin |
 | GET | /api/projects/:projectId/tasks | List a project's tasks | Owner or collaborator |
 | POST | /api/projects/:projectId/tasks | Add a task | Owner or collaborator |
 | PUT | /api/tasks/:taskId | Update a task, including status | Owner or collaborator |
@@ -108,5 +117,4 @@ Image uploads, rich-text editing, and extra roles stay out of this project so th
  
 - **Image uploads** for finished work would need outside storage such as Cloudinary
 - **Rich-text task descriptions** would add an editor library without adding rubric points
-- **Parent accounts** would add a third role; instructors and students only for now
- 
+- **Parent accounts** would add a fourth role; admin, instructor, and student only for now

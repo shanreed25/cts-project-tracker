@@ -1,16 +1,50 @@
-# React + Vite
+# CTS Project Tracker (Frontend)
+**A React app for the CTS Project Tracker API: user accounts, projects, and tasks.**
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-Currently, two official plugins are available:
+## Technologies
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 with Vite
+- React Router (`react-router`)
 
-## React Compiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the Oxlint configuration
+```
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The app runs at `http://localhost:5173`.
+
+| Script            | What it does                              |
+| :---------------- | :---------------------------------------- |
+| `npm run dev`     | Start the development server              |
+| `npm run build`   | Build the app for production into `dist/` |
+| `npm run preview` | Serve the production build locally        |
+| `npm run lint`    | Check the code with Oxlint                |
+
+
+## Routes
+
+| Path        | Page           | Status       |
+| :---------- | :------------- | :----------- |
+| `/`         | `HomePage`     | placeholder  |
+| `/login`    | `LoginPage`    | placeholder  |
+| `/register` | `RegisterPage` | placeholder  |
+| `/admin`    | `AdminPage`    | placeholder  |
+| `*`         | `NotFoundPage` | placeholder  |
+
+- `BrowserRouter` wraps the app in `src/main.jsx`, and the routes are defined in `src/App.jsx`.
+- Page components live in `src/pages/`.
+- Links between pages use `<Link>` instead of `<a>`, so the page does not reload and React state is kept.
+
+
+## Folder structure
+
+```
+src/
+  main.jsx        renders App inside BrowserRouter
+  App.jsx         navigation and route definitions
+  pages/          one component per page
+```

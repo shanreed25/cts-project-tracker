@@ -40,7 +40,7 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
      401 from authMiddleware means the token is missing, invalid, or expired
     */
     if (response.status === 401 && token) {
-      // a custom event on window; App listens for this name
+      // a custom event on window, AuthProvider
       window.dispatchEvent(new Event("session-expired"));
     }
     const error = new Error(data.message || "Something went wrong");

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { apiRequest } from '../utils/api.js';
-import NewTaskForm from '../components/NewTaskForm';
-import TaskItem from '../components/TaskItem';
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+import { apiRequest } from "../utils/api.js";
+import NewTaskForm from "../components/NewTaskForm";
+import TaskItem from "../components/TaskItem";
 
 function ProjectDetailsPage() {
   /*
@@ -14,15 +14,15 @@ function ProjectDetailsPage() {
   const [tasks, setTasks] = useState([]);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function getProjectAndTasks() {
       setLoading(true);
-      setError('');
+      setError("");
 
       try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem("token");
 
         /*
           Promise.all starts both requests
@@ -70,6 +70,11 @@ function ProjectDetailsPage() {
     );
   }
 
+  // creates a new array without the matching task
+  function handleTaskDeleted(taskId) {
+    setTasks((prev) => prev.filter((task) => task._id !== taskId));
+  }
+
   if (loading) {
     return <p>Loading project...</p>;
   }
@@ -103,6 +108,7 @@ function ProjectDetailsPage() {
               key={task._id}
               task={task}
               onTaskUpdated={handleTaskUpdated}
+              onTaskDeleted={handleTaskDeleted}
             />
           ))}
         </ul>

@@ -1,15 +1,15 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { apiRequest } from '../utils/api.js';
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { apiRequest } from "../utils/api.js";
 
-function LoginPage({setUser}) {
+function LoginPage({ setUser }) {
   /*
    react state holds what is typed in each field because they are controlled inputs
    adding value={email} or value={password} makes them controlled input
    */
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   // useNavigate returns a function that changes the URL
@@ -17,25 +17,25 @@ function LoginPage({setUser}) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
       //data holds { message, token, user }
-      const data = await apiRequest('/api/users/login', {
-        method: 'POST',
+      const data = await apiRequest("/api/users/login", {
+        method: "POST",
         body: { email, password },
       });
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
       // updates the App state and makes App re-render with isLoggedIn true
       setUser(data.user);
 
-      navigate('/');
+      navigate("/");
     } catch (err) {
-      setError(err.message);// err.message is the backend's message, like "Incorrect email or password"
+      setError(err.message); // err.message is the backend's message, like "Incorrect email or password"
     } finally {
       setLoading(false);
     }
@@ -67,7 +67,7 @@ function LoginPage({setUser}) {
         {error && <p role="alert">{error}</p>}
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Log in'}
+          {loading ? "Logging in..." : "Log in"}
         </button>
       </form>
     </>

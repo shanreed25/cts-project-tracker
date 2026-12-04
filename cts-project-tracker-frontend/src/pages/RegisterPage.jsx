@@ -1,35 +1,35 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { apiRequest } from '../utils/api.js';
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { apiRequest } from "../utils/api.js";
 
 function RegisterPage({ setUser }) {
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const [fieldErrors, setFieldErrors] = useState([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setError("");
     setFieldErrors([]);
 
     // because the backend doesn't know about confirmPassword
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       return;
     }
 
     setLoading(true);
 
     try {
-      const data = await apiRequest('/api/users/register', {
-        method: 'POST',
+      const data = await apiRequest("/api/users/register", {
+        method: "POST",
         body: { username, email, password },
       });
 
@@ -37,12 +37,12 @@ function RegisterPage({ setUser }) {
         returns { token, user } like login,
         the new user is logged after they register
       */
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
       setUser(data.user);
 
-      navigate('/');
+      navigate("/");
     } catch (err) {
       setError(err.message);
       //some errors have no `errors` property
@@ -110,7 +110,7 @@ function RegisterPage({ setUser }) {
         )}
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Create account'}
+          {loading ? "Creating account..." : "Create account"}
         </button>
       </form>
     </>

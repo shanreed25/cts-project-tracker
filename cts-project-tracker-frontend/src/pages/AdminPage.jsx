@@ -2,13 +2,11 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { ROLES } from "../utils/constants.js";
 
-
-
-function AdminPage({currentUser}) {
+function AdminPage({ currentUser }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [changeRoleError, setChangeRoleError] = useState('');
+  const [changeRoleError, setChangeRoleError] = useState("");
 
   useEffect(() => {
     async function getUsers() {
@@ -30,16 +28,15 @@ function AdminPage({currentUser}) {
 
     getUsers();
   }, []);
-  
 
   async function handleRoleChange(userId, newRole) {
-    setChangeRoleError('');
+    setChangeRoleError("");
 
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem("token");
 
       const updatedUser = await apiRequest(`/api/users/${userId}/role`, {
-        method: 'PATCH',
+        method: "PATCH",
         body: { role: newRole },
         token,
       });
@@ -51,7 +48,6 @@ function AdminPage({currentUser}) {
       setChangeRoleError(err.message);
     }
   }
-
 
   if (loading) {
     return <p>Loading users...</p>;

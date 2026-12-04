@@ -71,7 +71,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 - Each user's role has a dropdown; changing it sends `PATCH /api/users/:id/role` and updates that row with the user the backend returns.
 - The logged-in admin's own dropdown is disabled, since the backend does not let an admin remove their own admin role.
 - A role change applies the next time that user logs in, because the role is stored in their token.
-- The role list in `AdminPage.jsx` (`ROLES`) is a copy of `ROLES` in the backend's `models/User.js`. Update both if the roles change.
+- The role list in `utils/constants.js` (`ROLES`) is a copy of `ROLES` in the backend's `models/User.js`. Update both if the roles change.
 
 ## Errors
 

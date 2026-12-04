@@ -6,18 +6,40 @@ import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProjectDetailsPage from "./pages/ProjectDetailsPage";
 import NavBar from "./components/NavBar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { isTokenExpired } from "./utils/token";
 
 function App() {
   /*
   user is null when nothing is saved because 
   JSON.parse(null) returns null
   */
-  const [user, setUser] = useState(() =>
-    JSON.parse(localStorage.getItem("user")),
-  );
+  // the function inside useState runs once, on the first render
+  const [user, setUser] = useState(() => {
+    const token = localStorage.getItem("token");
+
+    // expired or missing token: clear the old session and start logged out
+    if (isTokenExpired(token)) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      return null;
+    }
+
+    // token still good: use the saved user, same as before
+    return JSON.parse(localStorage.getItem("user"));
+  });
 
   const isLoggedIn = user !== null;
+
+  // listen for the event apiRequest sends on a 401
+  useEffect(() => {
+    // logout clears localStorage and sets user to null
+    window.addEventListener("session-expired", logout);
+
+    // cleanup: remove the listener when App unmounts
+    // (and in StrictMode's double mount, so it isn't added twice)
+    return () => window.removeEventListener("session-expired", logout);
+  }, []);
 
   //user redirected to /login because isLoggedIn becomes null
   function logout() {

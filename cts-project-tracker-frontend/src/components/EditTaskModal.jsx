@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../utils/api.js';
 import { STATUSES } from '../utils/constants.js';
+import { useAuth } from "../context/AuthContext";
 
 
 function EditTaskModal({ task, onClose, onSaved }) {
+  const { token } = useAuth();
   /*
     useRef gives direct access to the <dialog> element in the page,
     which is needed to call the browser's dialog.showModal().
@@ -32,8 +34,6 @@ function EditTaskModal({ task, onClose, onSaved }) {
     setSaving(true);
 
     try {
-      const token = localStorage.getItem('token');
-
       const updatedTask = await apiRequest(`/api/tasks/${task._id}`, {
         method: 'PUT',
         body: { title, description, status },

@@ -2,8 +2,10 @@ import { useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { STATUSES } from "../utils/constants.js";
 import EditTaskModal from "./EditTaskModal";
+import { useAuth } from "../context/AuthContext";
 
 function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
+  const { token } = useAuth();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -15,8 +17,6 @@ function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
     setBusy(true);
 
     try {
-      const token = localStorage.getItem("token");
-
       const updatedTask = await apiRequest(`/api/tasks/${task._id}`, {
         method: "PUT",
         body: { status: event.target.value },
@@ -49,8 +49,6 @@ function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
     setBusy(true);
 
     try {
-      const token = localStorage.getItem("token");
-
       await apiRequest(`/api/tasks/${task._id}`, { method: "DELETE", token });
 
       onTaskDeleted(task._id);

@@ -4,12 +4,14 @@ import { apiRequest } from "../utils/api.js";
 import NewTaskForm from "../components/NewTaskForm";
 import TaskItem from "../components/TaskItem";
 import EditProjectModal from "../components/EditProjectModal";
+import { useAuth } from "../context/AuthContext";
 
 function ProjectDetailsPage() {
   /*
   useParams reads the :id part of the URL /projects/:id
   */
   const { id } = useParams();
+  const { token } = useAuth();
   const navigate = useNavigate();
 
   const [project, setProject] = useState(null);
@@ -28,8 +30,6 @@ function ProjectDetailsPage() {
       setError("");
 
       try {
-        const token = localStorage.getItem("token");
-
         /*
           Promise.all starts both requests
           at once and waits for both and 
@@ -62,7 +62,7 @@ function ProjectDetailsPage() {
       changes then this should run again so the
       screen updates
     */
-  }, [id]);
+  }, [id, token]);
 
   //=========================TASK HANDLERS================================
   // create task, and new array with the new task last
@@ -99,7 +99,6 @@ function ProjectDetailsPage() {
     setDeleting(true);
 
     try {
-      const token = localStorage.getItem("token");
       await apiRequest(`/api/projects/${project._id}`, {
         method: "DELETE",
         token,

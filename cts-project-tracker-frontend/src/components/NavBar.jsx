@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
-export default function NavBar({ user, isLoggedIn, logout }) {
+export default function NavBar() {
+  const { user, isLoggedIn, logout } = useAuth();
   return (
     <div>
       <nav>

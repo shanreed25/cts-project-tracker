@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { apiRequest } from '../utils/api.js';
+import { useAuth } from "../context/AuthContext";
 
 function NewProjectForm({ onProjectCreated }) {
+  const { token } = useAuth();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [fieldErrors, setFieldErrors] = useState([]);
@@ -15,8 +17,6 @@ function NewProjectForm({ onProjectCreated }) {
     setSaving(true);
 
     try {
-      const token = localStorage.getItem('token');
-
       const newProject = await apiRequest('/api/projects', {
         method: 'POST',
         body: { name, description },

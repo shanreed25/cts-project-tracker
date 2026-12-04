@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { ROLES } from "../utils/constants.js";
+import { useAuth } from "../context/AuthContext";
 
-function AdminPage({ currentUser }) {
+function AdminPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [changeRoleError, setChangeRoleError] = useState("");
 
+  const { user: currentUser, token } = useAuth();
+
   useEffect(() => {
     async function getUsers() {
       try {
-        const token = localStorage.getItem("token");
         // GET /api/users is admin only and the backend needs the token
         const data = await apiRequest("/api/users", { token });
         setUsers(data);
@@ -27,14 +29,12 @@ function AdminPage({ currentUser }) {
     }
 
     getUsers();
-  }, []);
+  }, [token]);
 
   async function handleRoleChange(userId, newRole) {
     setChangeRoleError("");
 
     try {
-      const token = localStorage.getItem("token");
-
       const updatedUser = await apiRequest(`/api/users/${userId}/role`, {
         method: "PATCH",
         body: { role: newRole },

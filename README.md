@@ -1,6 +1,5 @@
 # CTS Project Tracker
 
- 
 ## Project description
  
 CTS Project Tracker is a full-stack MERN app for managing student projects in Creative Tech Studio, my youth program where kids learn coding and AI by building digital projects.
@@ -8,6 +7,44 @@ CTS Project Tracker is a full-stack MERN app for managing student projects in Cr
 The app has three roles. Instructors create projects for students, either from scratch or from a reusable template such as YouTube Channel Assets, and assign each project to a student. Students log in to their own dashboard, work on assigned projects, and create projects of their own. An admin manages accounts and decides who is an instructor. Admins can also do everything an instructor can. Projects are not tied to one subject: a project can be a YouTube channel brand, a website, a game, an animation, or anything else.
  
 Every project holds tasks with a title, description, and status (To Do, In Progress, Done), so instructors and students can both see progress at a glance.
+
+## Version 1
+
+This is the `version-1` branch. It is a snapshot of the app with most of the required Pro-Tasker features working locally. Development continues on `main`.
+
+### What version 1 includes
+
+**Backend (Express, MongoDB, Mongoose)**
+
+- User, Project, and Task models, linked with `ref` (a project belongs to a user, a task belongs to a project), with validation
+- Register and log in with JWTs; passwords hashed with bcrypt in a pre-save hook
+- Three roles (admin, instructor, student); every new account starts as a student, and only an admin can change a role
+- Full CRUD for projects and tasks, protected by `authMiddleware`, limited to projects the logged-in user owns
+- Admin routes to list users and change a user's role
+- Errors returned as JSON with a `message`, including a 404 for unknown `/api` routes
+
+**Frontend (React, Vite, React Router)**
+
+- Pages for login, register, dashboard, project details, admin, and not found
+- Protected routes: logged-out users are sent to `/login`, and `/admin` is for admins only
+- Create, edit, and delete projects and tasks; change a task's status from a dropdown
+- Edit forms open in modal dialogs
+- Loading, error, and empty states on each page
+- The user is logged out when their token expires, both when the app loads and when a request returns 401
+
+### Not in version 1 yet
+
+- **Context API for auth state:** the logged-in user is still passed down as props from `App`
+- **Custom hooks** (such as `useAuth`)
+- **Styling and responsive layout** for desktop, tablet, and phone
+- **Deployment to Render:** no live URLs yet
+- **Project assignment:** instructors cannot assign projects to students yet
+- **Role-based dashboards:** every role sees only their own projects
+- **Instructor and admin access to student projects:** every user can only manage projects they own
+- **Templates** (stretch goal)
+- **Backend setup instructions** in the README
+ 
+
  
 ## Planned features
  
@@ -17,7 +54,7 @@ Every project holds tasks with a title, description, and status (To Do, In Progr
  
 - Register, log in, and log out, with the session kept in a JWT; every new account starts as a student
 - Dashboard listing projects the user owns
-- Create, view, edit, and delete a project (title, category, description); category is open text, not limited to YouTube
+- Create, view, edit, and delete a project (name and description)
 - Project details page with the project's tasks
 - Create, edit, and delete tasks with title, description, and status
 - Loading and error messages on every request
@@ -46,7 +83,7 @@ Every project holds tasks with a title, description, and status (To Do, In Progr
 **Extras if time allows**
  
 - Progress bar on each project card (tasks done out of total)
-- Filter projects by category or status
+- Filter a project's tasks by status
  
 ## Technologies and data models
  
@@ -63,7 +100,8 @@ The stack is the standard MERN setup from the course, starting from my TaskMaste
 **Mongoose models**
  
 - **User:** username (unique), email (unique), password (hashed with bcrypt in a pre-save hook), role (enum: admin, instructor, student; default student)
-- **Project:** title, category (open text), description, owner (ref User), collaborators (array of ref User), isTemplate (boolean, default false)
+- **Project:** name, description, user (ref User, the project's owner)
+  - Planned: collaborators (array of ref User) for project assignment, and isTemplate (boolean, default false) for templates
 - **Task:** title, description, status (enum: To Do, In Progress, Done), project (ref Project)
  
 Backend folders follow the required split: models, routes, controllers, and middleware. Four middleware checks protect the routes:

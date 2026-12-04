@@ -1,18 +1,8 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  font-family: "Lexend", sans-serif;
-  background-color: #0b0f1a;
-  margin: 0;
-  color: #e6edf7;
-}
-
 /*================================ Design tokens ================================ */
-/* the app starts dark so the dark values live on :root*/
+/* the app starts dark so the dark values live on :root
+   fonts, sizes, spacing, and radius stay the same in both themes
+   so only need to be added once
+*/
 :root {
   /* surfaces and text*/
   --color-bg: #0b0f1a;
@@ -80,4 +70,76 @@ body {
   --tap-size: 44px;       /* minimum height for anything you click or tap */
   --sidebar-width: 240px;
   --content-max: 1200px;
+}
+
+/*================================ Light theme ================================ */
+/* overrides only the tokens whose values change */
+[data-theme="light"] {
+    /* surfaces and text*/
+  --color-bg: #f4f7fc;
+  --color-surface: #ffffff;
+  --color-header: #ffffff;
+  --color-border: #d6deeb;
+  --color-text: #0b1324;
+  --color-text-muted: #475569;
+  --color-nav-text: #334155;
+
+   /* accent text, for colored text */
+  --color-cyan-text: #0e7490;
+  --color-orange-text: #c2410c;
+  --color-purple-text: #7e22ce;
+
+  /* other */
+  --color-danger: #b91c1c;
+  --color-on-accent: #0b1324;
+
+  /* 
+    glows and focus (box-shadow values)
+    shifted downward, to be a soft shadow on a light background 
+  */
+  --glow-cyan: 0 4px 16px rgba(34, 211, 238, 0.45);
+  --glow-orange: 0 6px 18px rgba(255, 122, 26, 0.45);
+
+  /* 
+    status colors for the task columns and cards
+      each column gets its own light tint 
+  */
+  --todo-bg: #fff7f0;
+  --progress-bg: #ecfeff;
+  --done-bg: #faf5ff;
+  --todo-border: #fed7aa;
+  --progress-border: #a5f3fc;
+  --done-border: #e9d5ff;
+}
+
+/*================================ Box sizing ================================ */
+
+Box-sizing
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*================================ Base page styles ================================ */
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-bg);
+  margin: 0;
+  color:  var(--color-text);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  font-weight: 700;
+}
+
+a {
+  color: var(--color-cyan-text);
 }

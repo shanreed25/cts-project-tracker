@@ -10,7 +10,7 @@ Every project holds tasks with a title, description, and status (To Do, In Progr
 
 ## Version 1
 
-This is the `version-1` branch. It is a snapshot of the app with most of the required Pro-Tasker features working locally. Development continues on `main`.
+Version 1 is saved on the version-1 branch. It is a snapshot of the app with most of the required Pro-Tasker features working locally. Development continues on `main`.
 
 ### What version 1 includes
 

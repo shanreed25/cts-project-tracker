@@ -28,13 +28,14 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 
 ## Routes
 
-| Path        | Page           | Who can see it  | If not allowed          | Status      |
-| :---------- | :------------- | :-------------- | :---------------------- | :---------- |
-| `/`         | `HomePage`     | Logged in       | Redirect to `/login`    | In Progress |
-| `/login`    | `LoginPage`    | Logged out      | Redirect to `/`         | Done        |
-| `/register` | `RegisterPage` | Logged out      | Redirect to `/`         | Done |
-| `/admin`    | `AdminPage`    | Admins          | Redirect to `/`         | Done        |
-| `*`         | `NotFoundPage` | Logged in       | Redirect to `/login`    | placeholder |
+| Path            | Page                 | Who can see it  | If not allowed          | Status      |
+| :-------------- | :------------------- | :-------------- | :---------------------- | :---------- |
+| `/`             | `HomePage`           | Logged in       | Redirect to `/login`    | In Progress |
+| `/login`        | `LoginPage`          | Logged out      | Redirect to `/`         | Done        |
+| `/register`     | `RegisterPage`       | Logged out      | Redirect to `/`         | Done        |
+| `/admin`        | `AdminPage`          | Admins          | Redirect to `/`         | Done        |
+| `/projects/:id` | `ProjectDetailsPage` | Logged in       | Redirect to `/login`    | Done        |
+| `*`             | `NotFoundPage`       | Logged in       | Redirect to `/login`    | placeholder |
 
 - `BrowserRouter` wraps the app in `src/main.jsx`, and the routes are defined in `src/App.jsx`.
 - Every route is nested inside a layout route that renders `NavBar`; the current page appears in NavBar's `<Outlet />`.
@@ -61,9 +62,19 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 
 - Greets the user and lists their own projects from `GET /api/projects`. The backend only returns projects the user owns.
 - `NewProjectForm` (in `src/components/`) creates a project with `POST /api/projects`. Name and description are both required.
-- After the backend saves the project, the form calls HomePage's `onProjectCreate` prop with it, and HomePage adds it to the list without loading the list again.
+- After the backend saves the project, the form calls HomePage's `onProjectCreated` prop with it, and HomePage adds it to the list without loading the list again.
 - Planned: the dashboard will look different for each role (admin, instructor, student). Every role keeps their own project list.
 
+
+## Project details page
+
+- Opened from a project name on the dashboard. Reads the project id from the URL with `useParams`.
+- Loads the project (`GET /api/projects/:id`) and its tasks (`GET /api/projects/:projectId/tasks`) at the same time with `Promise.all`.
+- Edit project opens `EditProjectModal`, which sends `PUT /api/projects/:id` with the name and description. The page shows the saved project when the backend responds.
+- Delete project asks for confirmation, sends `DELETE /api/projects/:id` (the backend also deletes the project's tasks), then goes to the dashboard. The Back button does not return to the deleted project.
+- `NewTaskForm` adds a task with `POST /api/projects/:projectId/tasks`.
+- Each task is a `TaskItem`: the status dropdown saves right away with `PUT /api/tasks/:taskId`, Edit opens `EditTaskModal` to change the title, description, and status, and Delete asks for confirmation and sends `DELETE /api/tasks/:taskId`.
+- A failed project delete shows its message under the buttons and keeps the project on screen.
 
 ## Admin page
 
@@ -88,11 +99,18 @@ src/
   components/
     NavBar.jsx
     NewProjectForm.jsx
+    EditProjectModal.jsx
+    NewTaskForm.jsx
+    TaskItem.jsx
+    EditTaskModal.jsx
   pages/
     HomePage.jsx
     AdminPage.jsx
     RegisterPage.jsx
     LoginPage.jsx
     NotFoundPage.jsx
-  utils/api.js
+    ProjectDetailsPage.jsx
+  utils/
+    api.js
+    constants.js
 ```

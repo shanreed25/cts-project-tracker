@@ -85,6 +85,12 @@ router.delete('/:id', async (req, res) => {
     return;
   }
 
+   /*
+    without this tasks are left pointing at a project that no longer exists
+    this will delete every task that belongs to this project 
+  */
+  await Task.deleteMany({ project: project._id });
+
   await project.deleteOne();
 
   res.json({ message: 'Project deleted' });

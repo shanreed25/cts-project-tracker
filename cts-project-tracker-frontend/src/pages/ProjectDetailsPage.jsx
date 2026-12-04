@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useNavigate } from "react-router";
 import { apiRequest } from "../utils/api.js";
 import NewTaskForm from "../components/NewTaskForm";
 import TaskItem from "../components/TaskItem";
+import EditProjectModal from "../components/EditProjectModal";
 
 function ProjectDetailsPage() {
   /*
@@ -12,6 +13,10 @@ function ProjectDetailsPage() {
 
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -58,6 +63,7 @@ function ProjectDetailsPage() {
     */
   }, [id]);
 
+  //=========================TASK HANDLERS================================
   // create task, and new array with the new task last
   function handleTaskCreated(task) {
     setTasks((prev) => [...prev, task]);
@@ -73,6 +79,13 @@ function ProjectDetailsPage() {
   // creates a new array without the matching task
   function handleTaskDeleted(taskId) {
     setTasks((prev) => prev.filter((task) => task._id !== taskId));
+  }
+
+  //=========================PROJECT HANDLERS================================
+
+  function handleProjectSaved(updatedProject) {
+    setProject(updatedProject);
+    setIsEditing(false);
   }
 
   if (loading) {
@@ -94,6 +107,22 @@ function ProjectDetailsPage() {
 
       <h1>{project.name}</h1>
       <p>{project.description}</p>
+
+      <button
+        type="button"
+        onClick={() => setIsEditing(true)}
+        disabled={deleting}
+      >
+        Edit project
+      </button>
+
+      {isEditing && (
+        <EditProjectModal
+          project={project}
+          onClose={() => setIsEditing(false)}
+          onSaved={handleProjectSaved}
+        />
+      )}
 
       <NewTaskForm projectId={project._id} onTaskCreated={handleTaskCreated} />
 

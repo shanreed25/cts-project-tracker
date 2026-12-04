@@ -1,5 +1,6 @@
 import express from "express";
 import Project from "../../models/Project.js";
+import Task from "../../models/Task.js";
 import { authMiddleware } from "../../utils/auth.js";
 
 const router = express.Router();

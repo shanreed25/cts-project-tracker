@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { apiRequest } from '../utils/api.js';
 import NewTaskForm from '../components/NewTaskForm';
+import TaskItem from '../components/TaskItem';
 
 function ProjectDetailsPage() {
   /*
@@ -57,9 +58,16 @@ function ProjectDetailsPage() {
     */
   }, [id]);
 
-    // create task, and new array with the new task last
+  // create task, and new array with the new task last
   function handleTaskCreated(task) {
     setTasks((prev) => [...prev, task]);
+  }
+
+  // creates a new array with only the matching task replaced
+  function handleTaskUpdated(updatedTask) {
+    setTasks((prev) =>
+      prev.map((task) => (task._id === updatedTask._id ? updatedTask : task)),
+    );
   }
 
   if (loading) {
@@ -91,11 +99,11 @@ function ProjectDetailsPage() {
       ) : (
         <ul>
           {tasks.map((task) => (
-            <li key={task._id}>
-              <h3>{task.title}</h3>
-              <p>{task.description}</p>
-              <p>Status: {task.status}</p>
-            </li>
+            <TaskItem
+              key={task._id}
+              task={task}
+              onTaskUpdated={handleTaskUpdated}
+            />
           ))}
         </ul>
       )}

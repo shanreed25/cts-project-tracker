@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api.js";
+import { ROLES } from "../utils/constants.js";
 
-const ROLES = ['admin', 'instructor', 'student'];
+
 
 function AdminPage({currentUser}) {
   const [users, setUsers] = useState([]);

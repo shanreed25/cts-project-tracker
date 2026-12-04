@@ -10,6 +10,7 @@ function ProjectDetailsPage() {
   useParams reads the :id part of the URL /projects/:id
   */
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
@@ -88,6 +89,36 @@ function ProjectDetailsPage() {
     setIsEditing(false);
   }
 
+  async function handleDeleteProject() {
+    // stop if the user clicks Cancel
+    if (!window.confirm(`Delete "${project.name}" and all of its tasks?`)) {
+      return;
+    }
+
+    setDeleteError("");
+    setDeleting(true);
+
+    try {
+      const token = localStorage.getItem("token");
+      await apiRequest(`/api/projects/${project._id}`, {
+        method: "DELETE",
+        token,
+      });
+
+      /* 
+          after deleting the project no longer exists
+          this will leave the project details page a go to home page
+          replace: true used so the Back button will not allow you
+          try to return to a deleted project details page
+      */
+      navigate("/", { replace: true });
+    } catch (err) {
+      setDeleteError(err.message);
+
+      setDeleting(false);
+    }
+  }
+
   if (loading) {
     return <p>Loading project...</p>;
   }
@@ -115,6 +146,12 @@ function ProjectDetailsPage() {
       >
         Edit project
       </button>
+
+      <button type="button" onClick={handleDeleteProject} disabled={deleting}>
+        {deleting ? "Deleting..." : "Delete project"}
+      </button>
+
+      {deleteError && <p role="alert">{deleteError}</p>}
 
       {isEditing && (
         <EditProjectModal

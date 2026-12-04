@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { apiRequest } from '../utils/api.js';
-
+import { useAuth } from "../context/AuthContext";
 
 function NewTaskForm({ projectId, onTaskCreated }) {
+  const { token } = useAuth();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
@@ -16,8 +17,6 @@ function NewTaskForm({ projectId, onTaskCreated }) {
     setSaving(true);
 
     try {
-      const token = localStorage.getItem('token');
-
       // not sending status, the model's default "To Do" will be used
       const newTask = await apiRequest(`/api/projects/${projectId}/tasks`, {
         method: 'POST',

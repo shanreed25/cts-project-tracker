@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { Link } from "react-router";
+import { useAuth } from "../context/AuthContext";
 import NewProjectForm from "../components/NewProjectForm";
 
-function HomePage({ user }) {
+function HomePage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const { user, token } = useAuth();
+
   useEffect(() => {
     async function getProjects() {
       try {
-        const token = localStorage.getItem("token");
-
         const data = await apiRequest("/api/projects", { token });
 
         setProjects(data);
@@ -24,7 +25,7 @@ function HomePage({ user }) {
     }
 
     getProjects();
-  }, []);
+  }, [token]);
 
   /*
     after the backend saves a project

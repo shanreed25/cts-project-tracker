@@ -10,7 +10,7 @@ Every project holds tasks with a title, description, and status (To Do, In Progr
 
 ## Version 1
 
-Version 1 is saved on the version-1 branch. It is a snapshot of the app with most of the required Pro-Tasker features working locally. Development continues on `main`.
+Version 1 is saved on the version-1 branch. It is a snapshot of the app with most of the required Pro-Tasker features working locally. Development continues on the version-2 branch.
 
 ### What version 1 includes
 
@@ -44,7 +44,14 @@ Version 1 is saved on the version-1 branch. It is a snapshot of the app with mos
 - **Templates** (stretch goal)
 - **Backend setup instructions** in the README
  
+## Version 2
 
+Version 2 is on the version-2 branch and is merged into `main` when it is done.
+
+### What version 2 adds
+
+- Context API for auth state: `AuthProvider` holds the token and logged-in user, and components read them with the `useAuth()` custom hook instead of props or localStorage
+- Session expiry moved into `AuthProvider` (same behavior as version 1)
  
 ## Planned features
  
@@ -104,7 +111,6 @@ The stack is the standard MERN setup from the course, starting from my TaskMaste
   - Planned: collaborators (array of ref User) for project assignment, and isTemplate (boolean, default false) for templates
 - **Task:** title, description, status (enum: To Do, In Progress, Done), project (ref Project)
  
-Backend folders follow the required split: models, routes, controllers, and middleware. Four middleware checks protect the routes:
  
 - **Auth:** verifies the JWT and attaches the user to the request
 - **Ownership:** only the project owner can edit project details or delete the project

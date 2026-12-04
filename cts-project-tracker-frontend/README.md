@@ -35,7 +35,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 | `/register`     | `RegisterPage`       | Logged out      | Redirect to `/`         | Done        |
 | `/admin`        | `AdminPage`          | Admins          | Redirect to `/`         | Done        |
 | `/projects/:id` | `ProjectDetailsPage` | Logged in       | Redirect to `/login`    | Done        |
-| `*`             | `NotFoundPage`       | Logged in       | Redirect to `/login`    | placeholder |
+| `*`             | `NotFoundPage`       | Logged in       | Redirect to `/login`    | Done |
 
 - `BrowserRouter` wraps the app in `src/main.jsx`, and the routes are defined in `src/App.jsx`.
 - Every route is nested inside a layout route that renders `NavBar`; the current page appears in NavBar's `<Outlet />`.
@@ -43,11 +43,12 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 
 ## Login state
 
-- On login or register, the token and user are saved to localStorage (`token`, `user`), and `App` keeps the user in state.
-- `App` reads the saved user on load, so a refresh keeps the user logged in.
-- Log out removes both localStorage keys and sets the user to `null`.
+- `AuthProvider` in `src/context/AuthContext.jsx` holds the token and user in state and saves them to localStorage (`token`, `user`), so a refresh keeps the user logged in.
+- Components get the session with the `useAuth()` hook: `token`, `user`, `isLoggedIn`, `login`, `register`, and `logout`. No auth data is passed as props, and only `AuthContext.jsx` reads or writes localStorage.
+- `login` and `register` call the API and save the session. They do not catch errors, so the Login and Register pages still show the backend's message.
+- Log out removes both localStorage keys and sets the token and user to `null`.
+- An expired token logs the user out: `AuthProvider` checks the token's expiry time when the app loads, and logs out when any request with a token gets a 401.
 - The `/admin` check in the frontend only hides the page; the backend enforces the admin role on every admin request.
-- `App` passes the user to pages that need it as props (for example `currentUser` on `AdminPage`).
 
 ## Register page
 
@@ -87,7 +88,6 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 ## Errors
 
 - `apiRequest` in `src/utils/api.js` throws an `Error` when the response is not OK. `err.message` is the backend's message, and `err.errors` is the list of validation messages (or an empty array).
-- Each page catches the error, saves the message in state, and shows it with `role="alert"`.
 - Each page or form catches the error, saves the message in state, and shows it with `role="alert"`.
 
 ## Folder structure
@@ -96,6 +96,8 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 src/
   main.jsx        renders App inside BrowserRouter
   App.jsx         user state, logout, and route definitions
+  context/
+    AuthContext.jsx    AuthProvider and the useAuth hook
   components/
     NavBar.jsx
     NewProjectForm.jsx
@@ -113,4 +115,5 @@ src/
   utils/
     api.js
     constants.js
+    token.js
 ```

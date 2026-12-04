@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { apiRequest } from "../utils/api.js";
+import { useAuth } from "../context/AuthContext";
 
-function RegisterPage({ setUser }) {
+function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,6 +13,7 @@ function RegisterPage({ setUser }) {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const {register} = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -28,19 +29,7 @@ function RegisterPage({ setUser }) {
     setLoading(true);
 
     try {
-      const data = await apiRequest("/api/users/register", {
-        method: "POST",
-        body: { username, email, password },
-      });
-
-      /*
-        returns { token, user } like login,
-        the new user is logged after they register
-      */
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      setUser(data.user);
+      await register(username, email, password);
 
       navigate("/");
     } catch (err) {

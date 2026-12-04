@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { apiRequest } from "../utils/api.js";
+import { useAuth } from "../context/AuthContext";
 
-function LoginPage({ setUser }) {
+function LoginPage() {
   /*
    react state holds what is typed in each field because they are controlled inputs
    adding value={email} or value={password} makes them controlled input
@@ -14,6 +14,7 @@ function LoginPage({ setUser }) {
 
   // useNavigate returns a function that changes the URL
   const navigate = useNavigate();
+  const {login} = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -21,17 +22,7 @@ function LoginPage({ setUser }) {
     setLoading(true);
 
     try {
-      //data holds { message, token, user }
-      const data = await apiRequest("/api/users/login", {
-        method: "POST",
-        body: { email, password },
-      });
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      // updates the App state and makes App re-render with isLoggedIn true
-      setUser(data.user);
+      await login(email, password);
 
       navigate("/");
     } catch (err) {

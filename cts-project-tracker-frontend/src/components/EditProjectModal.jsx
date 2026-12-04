@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "../utils/api.js";
+import { useAuth } from "../context/AuthContext";
 
 function EditProjectModal({ project, onClose, onSaved }) {
+  const { token } = useAuth();
   const dialogRef = useRef(null);
 
   const [name, setName] = useState(project.name);
@@ -25,8 +27,6 @@ function EditProjectModal({ project, onClose, onSaved }) {
     setSaving(true);
 
     try {
-      const token = localStorage.getItem("token");
-
       const updatedProject = await apiRequest(`/api/projects/${project._id}`, {
         method: "PUT",
         body: { name, description },

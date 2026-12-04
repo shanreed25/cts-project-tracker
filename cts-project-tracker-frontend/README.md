@@ -117,3 +117,5 @@ src/
     constants.js
     token.js
 ```
+
+#### [Style Guide](./CTS-Style-Guide.html)

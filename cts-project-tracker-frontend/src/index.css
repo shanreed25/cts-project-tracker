@@ -10,3 +10,74 @@ body {
   margin: 0;
   color: #e6edf7;
 }
+
+/*================================ Design tokens ================================ */
+/* the app starts dark so the dark values live on :root*/
+:root {
+  /* surfaces and text*/
+  --color-bg: #0b0f1a;
+  --color-surface: #121829;
+  --color-header: #0e1424;
+  --color-border: #23304d;
+  --color-text: #e6edf7;
+  --color-text-muted: #9aa8c2;
+  --color-nav-text: #c7d2e5;
+
+  /* backgrounds, borders, and glows */
+  --color-cyan: #22d3ee;
+  --color-orange: #ff7a1a;
+  --color-purple: #a855f7;
+
+  /* accent text, for colored text */
+  --color-cyan-text: #67e8f9;
+  --color-orange-text: #ffa766;
+  --color-purple-text: #d8b4fe;
+
+  /* other */
+  --color-danger: #fca5a5;
+  --color-on-accent: #0b0f1a; /* text on cyan or orange fills */
+
+  /* glows and focus (box-shadow values) */
+  --glow-cyan: 0 0 18px rgba(34, 211, 238, 0.45);
+  --glow-orange: 0 0 20px rgba(255, 122, 26, 0.45);
+  --focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.35);
+
+  /* status colors for the task columns and cards */
+  --todo-bg: #0e1424;
+  --progress-bg: #0e1424;
+  --done-bg: #0e1424;
+  --todo-border: #23304d;
+  --progress-border: #22d3ee;
+  --done-border: #23304d;
+
+  /* font */
+  --font-main: "Lexend", sans-serif;
+
+  /* font sizes */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+
+  /* spacing scale*/
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  /* border radius */
+  --radius-sm: 8px;  /* buttons, inputs, selects, nav links */
+  --radius-md: 12px; /* task columns, table box, task cards */
+  --radius-lg: 16px; /* project cards, auth card, modals */
+
+  /* sizes and layout */
+  --tap-size: 44px;       /* minimum height for anything you click or tap */
+  --sidebar-width: 240px;
+  --content-max: 1200px;
+}

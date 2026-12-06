@@ -1,5 +1,5 @@
 # CTS Project Tracker (Frontend)
-**A React app for the CTS Project Tracker API: user accounts, projects, and tasks.**
+**A React app for the CTS Project Tracker API with user accounts, projects, and tasks.**
 
 
 ## Technologies

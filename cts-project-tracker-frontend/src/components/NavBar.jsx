@@ -53,7 +53,11 @@ export default function NavBar() {
           </button>
 
           {isLoggedIn && (
-            <button type="button" onClick={logout}>
+            <button 
+              type="button" 
+              className="btn btn-secondary"
+              onClick={logout}
+              >
               Log out
             </button>
           )}

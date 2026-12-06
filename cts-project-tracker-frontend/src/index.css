@@ -67,7 +67,7 @@
   --radius-lg: 16px; /* project cards, auth card, modals */
 
   /* sizes and layout */
-  --tap-size: 44px;       /* minimum height for anything you click or tap */
+  --tap-size: 44px;       /* minimum height for anything you click or tap, mainly for mobile */
   --sidebar-width: 240px;
   --content-max: 1200px;
 }
@@ -142,4 +142,38 @@ h6 {
 
 a {
   color: var(--color-cyan-text);
+}
+
+/*===================== Buttons =======================*/
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-size); /* big enough to tap on a phone */
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent; 
+  border-radius: var(--radius-sm);
+  font-family: inherit; /* buttons do not inherit the page font by default */
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-decoration: none; /* so a link styled as a button looks the same */
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* cancel, edit project, Log out */
+.btn-secondary {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-cyan);
 }

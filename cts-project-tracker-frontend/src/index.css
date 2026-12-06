@@ -1,0 +1,179 @@
+/*================================ Design tokens ================================ */
+/* the app starts dark so the dark values live on :root
+   fonts, sizes, spacing, and radius stay the same in both themes
+   so only need to be added once
+*/
+:root {
+  /* surfaces and text*/
+  --color-bg: #0b0f1a;
+  --color-surface: #121829;
+  --color-header: #0e1424;
+  --color-border: #23304d;
+  --color-text: #e6edf7;
+  --color-text-muted: #9aa8c2;
+  --color-nav-text: #c7d2e5;
+
+  /* backgrounds, borders, and glows */
+  --color-cyan: #22d3ee;
+  --color-orange: #ff7a1a;
+  --color-purple: #a855f7;
+
+  /* accent text, for colored text */
+  --color-cyan-text: #67e8f9;
+  --color-orange-text: #ffa766;
+  --color-purple-text: #d8b4fe;
+
+  /* other */
+  --color-danger: #fca5a5;
+  --color-on-accent: #0b0f1a; /* text on cyan or orange fills */
+
+  /* glows and focus (box-shadow values) */
+  --glow-cyan: 0 0 18px rgba(34, 211, 238, 0.45);
+  --glow-orange: 0 0 20px rgba(255, 122, 26, 0.45);
+  --focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.35);
+
+  /* status colors for the task columns and cards */
+  --todo-bg: #0e1424;
+  --progress-bg: #0e1424;
+  --done-bg: #0e1424;
+  --todo-border: #23304d;
+  --progress-border: #22d3ee;
+  --done-border: #23304d;
+
+  /* font */
+  --font-main: "Lexend", sans-serif;
+
+  /* font sizes */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+
+  /* spacing scale*/
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  /* border radius */
+  --radius-sm: 8px;  /* buttons, inputs, selects, nav links */
+  --radius-md: 12px; /* task columns, table box, task cards */
+  --radius-lg: 16px; /* project cards, auth card, modals */
+
+  /* sizes and layout */
+  --tap-size: 44px;       /* minimum height for anything you click or tap, mainly for mobile */
+  --sidebar-width: 240px;
+  --content-max: 1200px;
+}
+
+/*================================ Light theme ================================ */
+/* overrides only the tokens whose values change */
+[data-theme="light"] {
+    /* surfaces and text*/
+  --color-bg: #f4f7fc;
+  --color-surface: #ffffff;
+  --color-header: #ffffff;
+  --color-border: #d6deeb;
+  --color-text: #0b1324;
+  --color-text-muted: #475569;
+  --color-nav-text: #334155;
+
+   /* accent text, for colored text */
+  --color-cyan-text: #0e7490;
+  --color-orange-text: #c2410c;
+  --color-purple-text: #7e22ce;
+
+  /* other */
+  --color-danger: #b91c1c;
+  --color-on-accent: #0b1324;
+
+  /* 
+    glows and focus (box-shadow values)
+    shifted downward, to be a soft shadow on a light background 
+  */
+  --glow-cyan: 0 4px 16px rgba(34, 211, 238, 0.45);
+  --glow-orange: 0 6px 18px rgba(255, 122, 26, 0.45);
+
+  /* 
+    status colors for the task columns and cards
+      each column gets its own light tint 
+  */
+  --todo-bg: #fff7f0;
+  --progress-bg: #ecfeff;
+  --done-bg: #faf5ff;
+  --todo-border: #fed7aa;
+  --progress-border: #a5f3fc;
+  --done-border: #e9d5ff;
+}
+
+/*================================ Box sizing ================================ */
+
+Box-sizing
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*================================ Base page styles ================================ */
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-bg);
+  margin: 0;
+  color:  var(--color-text);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  font-weight: 700;
+}
+
+a {
+  color: var(--color-cyan-text);
+}
+
+/*===================== Buttons =======================*/
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-size); /* big enough to tap on a phone */
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent; 
+  border-radius: var(--radius-sm);
+  font-family: inherit; /* buttons do not inherit the page font by default */
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-decoration: none; /* so a link styled as a button looks the same */
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* cancel, edit project, Log out */
+.btn-secondary {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-cyan);
+}

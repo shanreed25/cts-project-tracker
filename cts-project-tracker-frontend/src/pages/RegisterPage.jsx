@@ -105,6 +105,7 @@ function RegisterPage() {
                 id="confirmPassword"
                 className="form-input"
                 type="password"
+                placeholder="Re-enter Password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required

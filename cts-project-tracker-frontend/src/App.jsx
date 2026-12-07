@@ -5,7 +5,7 @@ import RegisterPage from "./pages/RegisterPage";
 import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProjectDetailsPage from "./pages/ProjectDetailsPage";
-import NavBar from "./components/NavBar";
+import AppLayout from "./components/AppLayout";
 import { useAuth } from "./context/AuthContext";
 
 function App() {
@@ -14,7 +14,7 @@ function App() {
   return (
     <>
       <Routes>
-        <Route element={<NavBar />}>
+        <Route element={<AppLayout />}>
           <Route
             path="/"
             element={isLoggedIn ? <HomePage /> : <Navigate to="/login" />}

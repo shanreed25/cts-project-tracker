@@ -1,3 +1,4 @@
+/*======================= Auth Card ==============================*/
 .app-auth-page {
   display: flex;
   justify-content: center;
@@ -16,6 +17,36 @@
   padding: var(--space-7);
 }
 
+.app-auth-title {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xl);
+}
+
+.app-auth-subtitle {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.app-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.app-auth-form .message {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.app-auth-submit {
+  width: 100%;
+}
+
+.app-auth-switch a {
+  font-weight: 600;
+}
+
+/*======================== AppAuthTabs =========================*/
 .app-auth-tabs {
   display: flex;
   border-bottom: 1px solid var(--color-border);
@@ -39,26 +70,7 @@
   border-bottom-color: var(--color-cyan);
 }
 
-.app-auth-title {
-  margin-bottom: var(--space-1);
-  font-size: var(--text-xl);
-}
-
-.app-auth-subtitle {
-  margin: 0 0 var(--space-5);
-  color: var(--color-text-muted);
-}
-
-.app-auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.app-auth-form .message {
-  margin: 0;
-}
-
+/*=============== Registration tab=================*/
 .app-auth-note {
   margin: 0;
   font-size: var(--text-sm);
@@ -74,10 +86,6 @@
   padding-left: var(--space-5);
 }
 
-.app-auth-submit {
-  width: 100%;
-}
-
 .app-auth-switch {
   margin: var(--space-4) 0 0;
   text-align: center;
@@ -85,6 +93,3 @@
   color: var(--color-text-muted);
 }
 
-.app-auth-switch a {
-  font-weight: 600;
-}

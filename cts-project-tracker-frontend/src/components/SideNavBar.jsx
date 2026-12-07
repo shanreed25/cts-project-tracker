@@ -2,25 +2,40 @@ import { NavLink } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import "../styles/SideNavBar.css";
 
-export default function SideNavBar() {
+export default function SideNavBar({ isOpen, onClose }) {
   const { user } = useAuth();
 
   return (
-    <aside className="side-nav-bar">
+    <aside
+      id="side-nav-bar"
+      className={isOpen ? "side-nav-bar side-nav-bar-open" : "side-nav-bar"}
+    >
       <nav aria-label="Main Area">
+        <div className="side-nav-bar-user">
+          <div className="side-nav-bar-user-row">
+            <span className="side-nav-bar-username">{user?.username}</span>
+          </div>
+          <div className="side-nav-bar-user-row">
+            <span className="side-nav-bar-role-badge">{user?.role}</span>
+          </div>
+        </div>
         {/* 
             "end" makes "/" active only when the url 
              path is exactly "/" so it will not show
              on every page 
         */}
-        <NavLink to="/" end className="side-nav-bar-link">
+        <NavLink to="/" end className="side-nav-bar-link" onClick={onClose}>
           Dashboard
         </NavLink>
 
         {user?.role === "admin" && (
           <>
             <p className="side-nav-bar-label">ADMIN</p>
-            <NavLink to="/admin" className="side-nav-bar-link">
+            <NavLink
+              to="/admin"
+              className="side-nav-bar-link"
+              onClick={onClose}
+            >
               User Management
             </NavLink>
           </>

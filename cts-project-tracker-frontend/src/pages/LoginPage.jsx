@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import AppAuthTabs from "../components/AppAuthTabs";
+import "../styles/AppAuthPages.css";
+
 
 function LoginPage() {
   /*
@@ -32,36 +35,63 @@ function LoginPage() {
     }
   }
 
-  return (
-    <>
-      <h1>Log in</h1>
+    return (
+    <div className="app-auth-page">
+      <div className="app-auth-card">
+        <AppAuthTabs />
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <div className="app-auth-card-body">
+          <h1 className="app-auth-title">Welcome back</h1>
+          <p className="app-auth-subtitle">Please Log In</p>
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          <form className="app-auth-form" onSubmit={handleSubmit}>
+            <div>
+              <label className="form-label" htmlFor="email">Email</label>
+              <input
+                id="email"
+                className="form-input"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
 
-        {error && <p role="alert">{error}</p>}
+            <div>
+              <label className="form-label" htmlFor="password">Password</label>
+              <input
+                id="password"
+                className="form-input"
+                type="password"
+                placeholder="Your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Log in"}
-        </button>
-      </form>
-    </>
+            {error && (
+              <p className="message message-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="btn btn-primary app-auth-submit"
+              disabled={loading}
+            >
+              {loading ? "Logging in..." : "Log in"}
+            </button>
+          </form>
+
+          <p className="app-auth-switch">
+            Don't have an account? <Link to="/register">Register</Link>
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 

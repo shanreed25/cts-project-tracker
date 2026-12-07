@@ -4,6 +4,14 @@
   padding: var(--space-4);
   border-bottom: 1px solid var(--color-border);
   display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+  max-height: 70vh;
+  overflow-y: auto;
 }
 
 .side-nav-bar-open {
@@ -21,8 +29,7 @@
   margin: var(--space-4) 0 0;
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;/* gap between letters is always 8% of the current font size */
-  
+  letter-spacing: 0.08em; /* gap between letters is always 8% of the current font size */
 }
 
 .side-nav-bar-link {
@@ -36,13 +43,11 @@
   padding: 0 var(--space-4);
 }
 
-
 .side-nav-bar-link.active {
   color: var(--color-on-accent);
   box-shadow: var(--glow-cyan);
   background-color: var(--color-cyan);
 }
-
 
 .side-nav-bar-user {
   margin-bottom: var(--space-2);
@@ -62,7 +67,7 @@
     long for its line, it may break the word 
     at any character to make it fit
   */
-  overflow-wrap: anywhere; 
+  overflow-wrap: anywhere;
 }
 
 .side-nav-bar-role-badge {
@@ -76,7 +81,6 @@
   text-transform: uppercase;
 }
 
-
 /* desktop */
 @media (min-width: 1024px) {
   .side-nav-bar {
@@ -84,5 +88,10 @@
     flex: 0 0 var(--sidebar-width);
     border-bottom: 0;
     border-right: 1px solid var(--color-border);
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+    position: static; /* back in the normal flow*/
+    z-index: auto;
   }
 }

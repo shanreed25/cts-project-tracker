@@ -13,6 +13,9 @@
   --color-text-muted: #9aa8c2;
   --color-nav-text: #c7d2e5;
 
+  /* inputs and selects */
+  --color-input-bg: #0b0f1a;
+
   /* backgrounds, borders, and glows */
   --color-cyan: #22d3ee;
   --color-orange: #ff7a1a;
@@ -62,12 +65,12 @@
   --space-8: 32px;
 
   /* border radius */
-  --radius-sm: 8px;  /* buttons, inputs, selects, nav links */
+  --radius-sm: 8px; /* buttons, inputs, selects, nav links */
   --radius-md: 12px; /* task columns, table box, task cards */
   --radius-lg: 16px; /* project cards, auth card, modals */
 
   /* sizes and layout */
-  --tap-size: 44px;       /* minimum height for anything you click or tap, mainly for mobile */
+  --tap-size: 44px; /* minimum height for anything you click or tap, mainly for mobile */
   --sidebar-width: 240px;
   --content-max: 1200px;
 }
@@ -75,7 +78,7 @@
 /*================================ Light theme ================================ */
 /* overrides only the tokens whose values change */
 [data-theme="light"] {
-    /* surfaces and text*/
+  /* surfaces and text*/
   --color-bg: #f4f7fc;
   --color-surface: #ffffff;
   --color-header: #ffffff;
@@ -84,7 +87,10 @@
   --color-text-muted: #475569;
   --color-nav-text: #334155;
 
-   /* accent text, for colored text */
+  /* inputs and selects */
+  --color-input-bg: #0b0f1a;
+
+  /* accent text, for colored text */
   --color-cyan-text: #0e7490;
   --color-orange-text: #c2410c;
   --color-purple-text: #7e22ce;
@@ -114,8 +120,7 @@
 
 /*================================ Box sizing ================================ */
 
-Box-sizing
-*,
+Box-sizing *,
 *::before,
 *::after {
   box-sizing: border-box;
@@ -127,7 +132,7 @@ body {
   font-family: var(--font-main);
   background-color: var(--color-bg);
   margin: 0;
-  color:  var(--color-text);
+  color: var(--color-text);
 }
 
 h1,
@@ -152,7 +157,7 @@ a {
   gap: var(--space-2);
   min-height: var(--tap-size); /* big enough to tap on a phone */
   padding: var(--space-2) var(--space-4);
-  border: 1px solid transparent; 
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-family: inherit; /* buttons do not inherit the page font by default */
   font-size: var(--text-base);
@@ -166,6 +171,12 @@ a {
   cursor: not-allowed;
 }
 
+/* register, Log in, mostly the main buttons */
+.btn-primary {
+  background-color: var(--color-orange);
+  color: var(--color-on-accent);
+  box-shadow: var(--glow-orange);
+}
 
 /* cancel, edit project, Log out */
 .btn-secondary {
@@ -176,4 +187,49 @@ a {
 
 .btn-secondary:hover:not(:disabled) {
   border-color: var(--color-cyan);
+}
+
+/*===================== Forms =====================*/
+/* inputs, selects, and textareas */
+.form-input {
+  background-color: var(--color-input-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-base);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: block;
+  width: 100%;
+  min-height: var(--tap-size);
+  padding: var(--space-1) var(--space-2);
+}
+
+.form-label {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  margin-bottom: var(--space-1);
+}
+
+.form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.form-input:focus {
+  outline: 2px solid transparent;
+  border-color: var(--color-cyan);
+  box-shadow: var(--focus-ring);
+}
+
+
+/*===================== Keyboard focus ========================*/
+
+/* :focus-visible and .btn-primary, .btn-secondary etc...
+   have the same specificity, the later rules wins for the
+   box-shadow 
+*/
+:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
 }

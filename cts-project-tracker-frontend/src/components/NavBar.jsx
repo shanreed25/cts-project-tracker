@@ -1,4 +1,3 @@
-import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import useTheme from "../hooks/useTheme";
 import { MoonIcon, SunIcon } from "./Icons";
@@ -10,7 +9,6 @@ export default function NavBar() {
 
   const newTheme = theme === "dark" ? "light" : "dark";
   return (
-    <div>
       <header className="page-header">
         <div className="brand-header">
           {/* alt="" because the app name right next to it says the same thing */}
@@ -20,20 +18,6 @@ export default function NavBar() {
             <span className="brand-app-name-header">Project Tracker</span>
           </span>
         </div>
-
-        <nav>
-          {isLoggedIn ? (
-            <>
-              <NavLink to="/">Home</NavLink>
-              {user?.role === "admin" && <NavLink to="/admin">Admin</NavLink>}
-            </>
-          ) : (
-            <>
-              <NavLink to="/login">Login</NavLink>
-              <NavLink to="/register">Register</NavLink>
-            </>
-          )}
-        </nav>
 
         <div className="page-header-actions">
           {isLoggedIn && (
@@ -63,9 +47,5 @@ export default function NavBar() {
           )}
         </div>
       </header>
-      <main>
-        <Outlet />
-      </main>
-    </div>
   );
 }

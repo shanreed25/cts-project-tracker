@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { apiRequest } from "../utils/api.js";
-import { STATUSES } from "../utils/constants.js";
+import { STATUSES, STATUS_KEYS } from "../utils/constants.js";
 import EditTaskModal from "./EditTaskModal";
 import { useAuth } from "../context/AuthContext";
+import "../styles/TaskItem.css";
 
 function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
   const { token } = useAuth();
@@ -59,33 +60,52 @@ function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
   }
 
   return (
-    <li>
-      <h3>{task.title}</h3>
-      <p>{task.description}</p>
+    <li className={`task-card task-card-${STATUS_KEYS[task.status]}`}>
+      <h4 className="task-card-title">{task.title}</h4>
+      <p className="task-card-description">{task.description}</p>
 
-      <label htmlFor={`status-${task._id}`}>Status</label>
-      <select
-        id={`status-${task._id}`}
-        value={task.status}
-        onChange={handleStatusChange}
-        disabled={busy}
-      >
-        {STATUSES.map((status) => (
-          <option key={status} value={status}>
-            {status}
-          </option>
-        ))}
-      </select>
+      <div className="task-card-actions">
+        <label className="sr-only" htmlFor={`status-${task._id}`}>
+          Status
+        </label>
+        <select
+          className="form-input task-card-select"
+          id={`status-${task._id}`}
+          value={task.status}
+          onChange={handleStatusChange}
+          disabled={busy}
+        >
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
 
-      <button type="button" onClick={() => setIsEditing(true)} disabled={busy}>
-        Edit
-      </button>
+        <button
+          className="btn-text"
+          type="button"
+          onClick={() => setIsEditing(true)}
+          disabled={busy}
+        >
+          Edit
+        </button>
 
-      <button type="button" onClick={handleDelete} disabled={busy}>
-        Delete
-      </button>
+        <button
+          className="btn-text btn-text-danger"
+          type="button"
+          onClick={handleDelete}
+          disabled={busy}
+        >
+          Delete
+        </button>
+      </div>
 
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p className="state-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {isEditing && (
         <EditTaskModal

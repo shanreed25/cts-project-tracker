@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { Link } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { getPercent } from "../utils/progress.js";
 import NewProjectForm from "../components/NewProjectForm";
 import "../styles/HomePage.css";
 
@@ -9,6 +10,7 @@ function HomePage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [taskCounts, setTaskCounts] = useState({});
 
   const { user, token } = useAuth();
 
@@ -16,8 +18,27 @@ function HomePage() {
     async function getProjects() {
       try {
         const data = await apiRequest("/api/projects", { token });
-
         setProjects(data);
+        try {
+          const taskLists = await Promise.all(
+            data.map((project) =>
+              apiRequest(`/api/projects/${project._id}/tasks`, { token }),
+            ),
+          );
+
+          const counts = {};
+          data.forEach((project, i) => {
+            counts[project._id] = {
+              done: taskLists[i].filter((task) => task.status === "Done")
+                .length,
+              total: taskLists[i].length,
+            };
+          });
+
+          setTaskCounts(counts);
+        } catch {
+          // cards wiil just show without progress bars
+        }
       } catch (err) {
         setError(err.message);
       } finally {
@@ -62,22 +83,51 @@ function HomePage() {
         <p className="state-message">You have no projects yet.</p>
       ) : (
         <ul className="project-grid">
-          {projects.map((project) => (
-            <li className="project-card" key={project._id}>
-              <h3 className="project-card-name">
-                <Link to={`/projects/${project._id}`}>{project.name}</Link>
-              </h3>
+          {projects.map((project) => {
+            const counts = taskCounts[project._id];
+            const hasTasks = counts && counts.total > 0;
+            const percent = hasTasks
+              ? getPercent(counts.done, counts.total)
+              : 0;
 
-              <p className="project-card-description">{project.description}</p>
+            return (
+              <li className="project-card" key={project._id}>
+                <h3 className="project-card-name">
+                  <Link to={`/projects/${project._id}`}>{project.name}</Link>
+                </h3>
 
-              <Link
-                className="project-card-link"
-                to={`/projects/${project._id}`}
-              >
-                View tasks
-              </Link>
-            </li>
-          ))}
+                <p className="project-card-description">
+                  {project.description}
+                </p>
+
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-valuenow={percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`Tasks done in ${project.name}`}
+                >
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+
+                <p className="details-progress-count">
+                  {hasTasks
+                    ? `${counts.done} of ${counts.total} tasks done`
+                    : "No tasks yet"}
+                </p>
+                <Link
+                  className="project-card-link"
+                  to={`/projects/${project._id}`}
+                >
+                  View tasks
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>

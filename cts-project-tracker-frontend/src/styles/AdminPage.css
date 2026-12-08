@@ -1,0 +1,81 @@
+/*================== Role Cards =================== */
+/* mobile first: cards stack in one column */
+.stat-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+
+@media (min-width: 640px) {
+  .stat-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.stat-card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.stat-card-admin {
+  border-color: var(--color-purple);
+}
+.stat-card-instructor {
+  border-color: var(--color-cyan);
+}
+.stat-card-student {
+  border-color: var(--color-orange);
+}
+
+.stat-card-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-transform: capitalize;
+  margin: 0;
+}
+
+.stat-card-count {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  margin: 0;
+}
+
+/*==================== Users table ====================*/
+.table-box {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+
+.admin-table th {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: var(--space-3) var(--space-4);
+}
+
+.admin-table tbody tr:not(:last-child) {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-role-select {
+  width: auto;
+  min-width: 140px;
+}

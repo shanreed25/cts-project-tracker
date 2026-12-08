@@ -69,7 +69,10 @@ function EditProjectModal({ project, onClose, onSaved }) {
           required
         />
 
-        <label className="form-label" htmlFor={`edit-project-description-${project._id}`}>
+        <label
+          className="form-label"
+          htmlFor={`edit-project-description-${project._id}`}
+        >
           Description
         </label>
         <textarea

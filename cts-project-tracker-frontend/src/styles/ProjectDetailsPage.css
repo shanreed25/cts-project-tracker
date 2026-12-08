@@ -92,7 +92,7 @@
     with the var(--space-4) the negative margins on the
     top, left, and right pull the banner out to the card's edges
     the bottom margin( the last var(--space-4)) keeps the gap 
-    betweenfirst task.
+    between first task.
   */
   margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-4);
 

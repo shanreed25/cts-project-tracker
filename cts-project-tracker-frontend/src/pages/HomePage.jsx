@@ -41,7 +41,11 @@ function HomePage() {
   }
 
   if (error) {
-    return <p className="state-error" role="alert">{error}</p>;
+    return (
+      <p className="state-error" role="alert">
+        {error}
+      </p>
+    );
   }
 
   return (
@@ -55,23 +59,21 @@ function HomePage() {
       </div>
 
       {projects.length === 0 ? (
-
         <p className="state-message">You have no projects yet.</p>
-
       ) : (
         <ul className="project-grid">
-
           {projects.map((project) => (
-
             <li className="project-card" key={project._id}>
-
               <h3 className="project-card-name">
                 <Link to={`/projects/${project._id}`}>{project.name}</Link>
               </h3>
 
               <p className="project-card-description">{project.description}</p>
 
-              <Link className="project-card-link" to={`/projects/${project._id}`}>
+              <Link
+                className="project-card-link"
+                to={`/projects/${project._id}`}
+              >
                 View tasks
               </Link>
             </li>

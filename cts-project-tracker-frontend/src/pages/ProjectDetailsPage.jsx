@@ -9,7 +9,7 @@ import { getPercent } from "../utils/progress.js";
 import { STATUSES } from "../utils/constants.js";
 import "../styles/ProjectDetailsPage.css";
 
-/* the status themselves cannot be a class name because
+/* the statuses themselves cannot be a class name because
     they have spaces in them so this maps each status to a CSS class
  */
 const STATUS_KEYS = {
@@ -17,7 +17,6 @@ const STATUS_KEYS = {
   "In Progress": "progress",
   Done: "done",
 };
-
 
 function ProjectDetailsPage() {
   /*
@@ -227,9 +226,12 @@ function ProjectDetailsPage() {
       <div className="task-board">
         {/* returns one column for each status */}
         {STATUSES.map((status) => {
-          // to calculated on each render
+          // to calculat on each render
           const columnTasks = tasks.filter((task) => task.status === status);
-
+          /*
+            when an arrow function has curly braces
+            it needs a return statement to give back a value
+          */
           return (
             <section
               key={status}

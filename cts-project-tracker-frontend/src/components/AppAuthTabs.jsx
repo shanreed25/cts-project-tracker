@@ -4,7 +4,7 @@ import { NavLink } from "react-router";
 export default function AppAuthTabs() {
   return (
     <nav className="app-auth-tabs" aria-label="Account">
-    {/*
+      {/*
       adds the class "active" to the link that has
       the path matches the URL
       the CSS styles that active class 

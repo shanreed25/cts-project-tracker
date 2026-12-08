@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { apiRequest } from '../utils/api.js';
-import { STATUSES } from '../utils/constants.js';
+import { useEffect, useRef, useState } from "react";
+import { apiRequest } from "../utils/api.js";
+import { STATUSES } from "../utils/constants.js";
 import { useAuth } from "../context/AuthContext";
-
 
 function EditTaskModal({ task, onClose, onSaved }) {
   const { token } = useAuth();
@@ -17,7 +16,7 @@ function EditTaskModal({ task, onClose, onSaved }) {
   const [status, setStatus] = useState(task.status);
 
   const [fieldErrors, setFieldErrors] = useState([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -29,13 +28,13 @@ function EditTaskModal({ task, onClose, onSaved }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setError("");
     setFieldErrors([]);
     setSaving(true);
 
     try {
       const updatedTask = await apiRequest(`/api/tasks/${task._id}`, {
-        method: 'PUT',
+        method: "PUT",
         body: { title, description, status },
         token,
       });
@@ -104,9 +103,8 @@ function EditTaskModal({ task, onClose, onSaved }) {
           Cancel
         </button>
 
-
         <button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : 'Save'}
+          {saving ? "Saving..." : "Save"}
         </button>
       </form>
     </dialog>

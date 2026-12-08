@@ -70,7 +70,7 @@ function AdminPage() {
 
   return (
     <>
-      <h1>Manage users</h1>
+      <h1 className="admin-title">Manage users</h1>
       {/* one card per role, in the order of ROLES */}
       <div className="stat-cards">
         {ROLES.map((role) => (

@@ -4,7 +4,6 @@ import { useAuth } from "../context/AuthContext";
 import AppAuthTabs from "../components/AppAuthTabs";
 import "../styles/AppAuthPages.css";
 
-
 function LoginPage() {
   /*
    react state holds what is typed in each field because they are controlled inputs
@@ -17,7 +16,7 @@ function LoginPage() {
 
   // useNavigate returns a function that changes the URL
   const navigate = useNavigate();
-  const {login} = useAuth();
+  const { login } = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -35,7 +34,7 @@ function LoginPage() {
     }
   }
 
-    return (
+  return (
     <div className="app-auth-page">
       <div className="app-auth-card">
         <AppAuthTabs />
@@ -46,7 +45,9 @@ function LoginPage() {
 
           <form className="app-auth-form" onSubmit={handleSubmit}>
             <div>
-              <label className="form-label" htmlFor="email">Email</label>
+              <label className="form-label" htmlFor="email">
+                Email
+              </label>
               <input
                 id="email"
                 className="form-input"
@@ -59,7 +60,9 @@ function LoginPage() {
             </div>
 
             <div>
-              <label className="form-label" htmlFor="password">Password</label>
+              <label className="form-label" htmlFor="password">
+                Password
+              </label>
               <input
                 id="password"
                 className="form-input"

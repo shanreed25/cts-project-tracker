@@ -1,33 +1,34 @@
-import { useState } from 'react';
-import { apiRequest } from '../utils/api.js';
+import { useState } from "react";
+import { apiRequest } from "../utils/api.js";
 import { useAuth } from "../context/AuthContext";
+import "../styles/NewTaskForm.css";
 
 function NewTaskForm({ projectId, onTaskCreated }) {
   const { token } = useAuth();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [error, setError] = useState('');
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState([]);
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError('');
+    setError("");
     setFieldErrors([]);
     setSaving(true);
 
     try {
       // not sending status, the model's default "To Do" will be used
       const newTask = await apiRequest(`/api/projects/${projectId}/tasks`, {
-        method: 'POST',
+        method: "POST",
         body: { title, description },
         token,
       });
 
       onTaskCreated(newTask);
 
-      setTitle('');
-      setDescription('');
+      setTitle("");
+      setDescription("");
     } catch (err) {
       setError(err.message);
       setFieldErrors(err.errors || []);
@@ -37,27 +38,44 @@ function NewTaskForm({ projectId, onTaskCreated }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>New task</h2>
+    <form className="new-task-form" onSubmit={handleSubmit}>
+      <h2 className="new-task-title">New task</h2>
 
-      <label htmlFor="taskTitle">Title</label>
-      <input
-        id="taskTitle"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        required
-      />
+      {/* the fields sit in one row on desktop and wrap on phones */}
+      <div className="new-task-row">
+        <div className="new-task-field">
+          <label className="form-label" htmlFor="taskTitle">
+            Title
+          </label>
+          <input
+            className="form-input"
+            id="taskTitle"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+          />
+        </div>
 
-      <label htmlFor="taskDescription">Description</label>
-      <textarea
-        id="taskDescription"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        required
-      />
+        <div className="new-task-field new-task-field-wide">
+          <label className="form-label" htmlFor="taskDescription">
+            Description
+          </label>
+          <input
+            className="form-input"
+            id="taskDescription"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            required
+          />
+        </div>
+
+        <button className="btn btn-primary" type="submit" disabled={saving}>
+          {saving ? "Adding..." : "Add task"}
+        </button>
+      </div>
 
       {error && (
-        <div role="alert">
+        <div className="state-error" role="alert">
           <p>{error}</p>
           {fieldErrors.length > 0 && (
             <ul>
@@ -68,10 +86,6 @@ function NewTaskForm({ projectId, onTaskCreated }) {
           )}
         </div>
       )}
-
-      <button type="submit" disabled={saving}>
-        {saving ? 'Adding...' : 'Add task'}
-      </button>
     </form>
   );
 }

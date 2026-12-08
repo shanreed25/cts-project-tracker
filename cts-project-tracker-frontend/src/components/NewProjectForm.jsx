@@ -40,11 +40,9 @@ function NewProjectForm({ onProjectCreated }) {
 
   return (
     <form className="new-project-form" onSubmit={handleSubmit}>
-      
       <h2 className="new-project-title">New project</h2>
 
       <div className="new-project-field">
-
         <label className="form-label" htmlFor="projectName">
           Name
         </label>
@@ -58,7 +56,6 @@ function NewProjectForm({ onProjectCreated }) {
       </div>
 
       <div className="new-project-field">
-
         <label className="form-label" htmlFor="projectDescription">
           Description
         </label>

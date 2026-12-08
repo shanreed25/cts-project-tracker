@@ -15,7 +15,7 @@ function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-  const {register} = useAuth();
+  const { register } = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -43,20 +43,20 @@ function RegisterPage() {
     }
   }
 
-    return (
+  return (
     <div className="app-auth-page">
       <div className="app-auth-card">
         <AppAuthTabs />
 
         <div className="app-auth-card-body">
           <h1 className="app-auth-title">Create your account</h1>
-          <p className="app-auth-subtitle">
-            Join Creative Tech Studio.
-          </p>
+          <p className="app-auth-subtitle">Join Creative Tech Studio.</p>
 
           <form className="app-auth-form" onSubmit={handleSubmit}>
             <div>
-              <label className="form-label" htmlFor="username">Username</label>
+              <label className="form-label" htmlFor="username">
+                Username
+              </label>
               <input
                 id="username"
                 className="form-input"
@@ -68,7 +68,9 @@ function RegisterPage() {
             </div>
 
             <div>
-              <label className="form-label" htmlFor="email">Email</label>
+              <label className="form-label" htmlFor="email">
+                Email
+              </label>
               <input
                 id="email"
                 className="form-input"
@@ -83,7 +85,9 @@ function RegisterPage() {
             {/* minLength and maxLength match the User model;
                 this catches a wrong length before the request is sent */}
             <div>
-              <label className="form-label" htmlFor="password">Password</label>
+              <label className="form-label" htmlFor="password">
+                Password
+              </label>
               <input
                 id="password"
                 className="form-input"
@@ -113,7 +117,8 @@ function RegisterPage() {
             </div>
 
             <p className="app-auth-note">
-              New accounts start as students. Only an admin can change your role.
+              New accounts start as students. Only an admin can change your
+              role.
             </p>
 
             {error && (

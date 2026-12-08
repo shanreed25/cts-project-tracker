@@ -1,0 +1,32 @@
+.new-task-form {
+  background-color: var(--color-surface);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.new-task-title {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-4);
+}
+
+.new-task-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.new-task-field {
+  flex: 1 1 200px;
+}
+
+.new-task-field-wide {
+  flex: 2 1 280px;
+}
+
+@media (max-width: 639px) {
+  .new-task-row .btn {
+    width: 100%;
+  }
+}

@@ -5,6 +5,18 @@ import NewTaskForm from "../components/NewTaskForm";
 import TaskItem from "../components/TaskItem";
 import EditProjectModal from "../components/EditProjectModal";
 import { useAuth } from "../context/AuthContext";
+import { getPercent } from "../utils/progress.js";
+import { STATUSES } from "../utils/constants.js";
+import "../styles/ProjectDetailsPage.css";
+
+/* the statuses themselves cannot be a class name because
+    they have spaces in them so this maps each status to a CSS class
+ */
+const STATUS_KEYS = {
+  "To Do": "todo",
+  "In Progress": "progress",
+  Done: "done",
+};
 
 function ProjectDetailsPage() {
   /*
@@ -119,38 +131,84 @@ function ProjectDetailsPage() {
   }
 
   if (loading) {
-    return <p>Loading project...</p>;
+    return <p className="state-message">Loading project...</p>;
   }
 
   if (error) {
     return (
       <>
-        <p role="alert">{error}</p>
+        <p className="state-error" role="alert">
+          {error}
+        </p>
         <Link to="/">Back to dashboard</Link>
       </>
     );
   }
 
+  const doneTasksCount = tasks.filter((task) => task.status === "Done").length;
+
+  const percent = getPercent(doneTasksCount, tasks.length);
+
   return (
     <>
-      <Link to="/">Back to dashboard</Link>
+      <Link className="details-back-link" to="/">
+        Back to dashboard
+      </Link>
 
-      <h1>{project.name}</h1>
-      <p>{project.description}</p>
-
-      <button
-        type="button"
-        onClick={() => setIsEditing(true)}
-        disabled={deleting}
+      {/* ================================ Project Info ================================= */}
+      <h1 className="details-title">{project.name}</h1>
+      <p className="details-description">{project.description}</p>
+      {tasks.length > 0 && (
+        <p className="details-progress-count">{percent}% Completed</p>
+      )}
+      {/* progress bar track is the grey bar */}
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Tasks done"
       >
-        Edit project
-      </button>
+        {/* 
+            sits inside the progess bar
+            the width changes with the data 
+            so using inline style to keep it current
+            
+        */}
+        <div className="progress-fill" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="details-progress-count">
+        {tasks.length === 0
+          ? "No tasks yet"
+          : `${doneTasksCount} of ${tasks.length} tasks done`}
+      </p>
 
-      <button type="button" onClick={handleDeleteProject} disabled={deleting}>
-        {deleting ? "Deleting..." : "Delete project"}
-      </button>
+      <div className="details-actions">
+        <button
+          className="btn btn-secondary"
+          type="button"
+          onClick={() => setIsEditing(true)}
+          disabled={deleting}
+        >
+          Edit project
+        </button>
 
-      {deleteError && <p role="alert">{deleteError}</p>}
+        <button
+          className="btn btn-secondary details-delete-btn"
+          type="button"
+          onClick={handleDeleteProject}
+          disabled={deleting}
+        >
+          {deleting ? "Deleting..." : "Delete project"}
+        </button>
+      </div>
+
+      {deleteError && (
+        <p className="state-error" role="alert">
+          {deleteError}
+        </p>
+      )}
 
       {isEditing && (
         <EditProjectModal
@@ -160,24 +218,47 @@ function ProjectDetailsPage() {
         />
       )}
 
+      {/* ================================ Task Form and List ================================= */}
       <NewTaskForm projectId={project._id} onTaskCreated={handleTaskCreated} />
 
-      <h2>Tasks</h2>
+      <h2 className="details-tasks-heading">Tasks</h2>
 
-      {tasks.length === 0 ? (
-        <p>This project has no tasks yet.</p>
-      ) : (
-        <ul>
-          {tasks.map((task) => (
-            <TaskItem
-              key={task._id}
-              task={task}
-              onTaskUpdated={handleTaskUpdated}
-              onTaskDeleted={handleTaskDeleted}
-            />
-          ))}
-        </ul>
-      )}
+      <div className="task-board">
+        {/* returns one column for each status */}
+        {STATUSES.map((status) => {
+          // to calculat on each render
+          const columnTasks = tasks.filter((task) => task.status === status);
+          /*
+            when an arrow function has curly braces
+            it needs a return statement to give back a value
+          */
+          return (
+            <section
+              key={status}
+              className={`task-column task-column-${STATUS_KEYS[status]}`}
+            >
+              <h3 className="task-column-heading">
+                {status} ({columnTasks.length})
+              </h3>
+
+              {columnTasks.length === 0 ? (
+                <p className="state-message">No tasks</p>
+              ) : (
+                <ul className="task-column-list">
+                  {columnTasks.map((task) => (
+                    <TaskItem
+                      key={task._id}
+                      task={task}
+                      onTaskUpdated={handleTaskUpdated}
+                      onTaskDeleted={handleTaskDeleted}
+                    />
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 }

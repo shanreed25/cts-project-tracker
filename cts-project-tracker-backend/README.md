@@ -2,6 +2,46 @@
 **A backend REST API that handles user accounts, project management, and individual tasks.**
 
 
+### Requirements
+
+- Node.js 20 or newer
+- A MongoDB Atlas cluster (or any MongoDB database) and its connection string
+
+### Steps
+
+1. Clone the repository and open the backend folder:
+
+   ```bash
+   git clone https://github.com/shanreed25/cts-project-tracker.git
+   cd cts-project-tracker/cts-project-tracker-backend
+   ```
+
+2. Install the dependencies: `npm install`
+
+
+3. Create your `.env` file from the example and fill in the values (see "Environment variables" below)
+
+4. Make sure your MongoDB Atlas network access allows your IP address.
+
+5. Start the server: `node server.js`
+    - API runs at `http://localhost:3000` or the `PORT` you set
+
+### Create the first admin
+
+> New accounts always register as students. To make the first admin, register an account through the app or the API, then run:
+
+```bash
+npm run set-role -- you@example.com admin
+```
+
+> Log in again afterward, because a role change only applies to new tokens.
+
+### Run the frontend
+
+The frontend lives in `../cts-project-tracker-frontend`. Its README has its own setup steps. Start the backend first, and make sure `CLIENT_URL` in the backend `.env` matches the frontend URL (`http://localhost:5173` in development).
+
+
+
 ## Environment variables
 
 Copy `.env.example` to `.env` and fill in the values.

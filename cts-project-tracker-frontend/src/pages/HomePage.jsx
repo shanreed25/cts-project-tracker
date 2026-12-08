@@ -3,6 +3,7 @@ import { apiRequest } from "../utils/api.js";
 import { Link } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import NewProjectForm from "../components/NewProjectForm";
+import "../styles/HomePage.css";
 
 function HomePage() {
   const [projects, setProjects] = useState([]);
@@ -35,29 +36,44 @@ function HomePage() {
     setProjects((prev) => [...prev, project]);
   }
 
-  if (loading) {
-    return <p>Loading projects...</p>;
+if (loading) {
+    return <p className="state-message">Loading projects...</p>;
   }
 
   if (error) {
-    return <p role="alert">{error}</p>;
+    return <p className="state-error" role="alert">{error}</p>;
   }
 
   return (
     <>
-      <h1>Welcome, {user.username}</h1>
+      <h1 className="home-title">Welcome, {user.username}</h1>
 
       <NewProjectForm onProjectCreated={handleProjectCreated} />
 
-      <h2>My projects</h2>
+      <div className="home-heading-row">
+        <h2 className="home-heading">My projects</h2>
+      </div>
+
       {projects.length === 0 ? (
-        <p>You have no projects yet.</p>
+        
+        <p className="state-message">You have no projects yet.</p>
+
       ) : (
-        <ul>
+        <ul className="project-grid">
+
           {projects.map((project) => (
-            <li key={project._id}>
-              <Link to={`/projects/${project._id}`}>{project.name}</Link>
-              <p>{project.description}</p>
+
+            <li className="project-card" key={project._id}>
+
+              <h3 className="project-card-name">
+                <Link to={`/projects/${project._id}`}>{project.name}</Link>
+              </h3>
+
+              <p className="project-card-description">{project.description}</p>
+
+              <Link className="project-card-link" to={`/projects/${project._id}`}>
+                View tasks
+              </Link>
             </li>
           ))}
         </ul>

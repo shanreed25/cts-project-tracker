@@ -1,0 +1,47 @@
+.task-card-todo {
+  --card-bg: var(--todo-bg);
+  --card-border: var(--todo-border);
+}
+
+.task-card-progress {
+  --card-bg: var(--progress-bg);
+  --card-border: var(--progress-border);
+}
+
+.task-card-done {
+  --card-bg: var(--done-bg);
+  --card-border: var(--done-border);
+}
+
+.task-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+.task-card-title {
+  font-size: var(--text-base);
+  margin: 0 0 var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.task-card-description {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.task-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.task-card-select {
+  flex: 1 1 130px;
+  width: auto;
+}

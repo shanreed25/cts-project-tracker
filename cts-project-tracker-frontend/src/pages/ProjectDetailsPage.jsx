@@ -6,17 +6,9 @@ import TaskItem from "../components/TaskItem";
 import EditProjectModal from "../components/EditProjectModal";
 import { useAuth } from "../context/AuthContext";
 import { getPercent } from "../utils/progress.js";
-import { STATUSES } from "../utils/constants.js";
+import { STATUSES, STATUS_KEYS } from "../utils/constants.js";
 import "../styles/ProjectDetailsPage.css";
 
-/* the statuses themselves cannot be a class name because
-    they have spaces in them so this maps each status to a CSS class
- */
-const STATUS_KEYS = {
-  "To Do": "todo",
-  "In Progress": "progress",
-  Done: "done",
-};
 
 function ProjectDetailsPage() {
   /*

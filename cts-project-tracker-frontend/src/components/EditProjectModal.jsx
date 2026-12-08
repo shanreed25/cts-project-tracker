@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { useAuth } from "../context/AuthContext";
+import "../styles/Modal.css";
 
 function EditProjectModal({ project, onClose, onSaved }) {
   const { token } = useAuth();
@@ -44,31 +45,43 @@ function EditProjectModal({ project, onClose, onSaved }) {
 
   return (
     <dialog
+      className="modal"
       ref={dialogRef}
       onClose={onClose}
-      aria-labelledby="edit-project-heading"
+      aria-labelledby={`edit-project-heading-${project._id}`}
     >
-      <form onSubmit={handleSubmit}>
-        <h2 id="edit-project-heading">Edit project</h2>
+      <form className="modal-form" onSubmit={handleSubmit}>
+        <h2 className="modal-title" id={`edit-project-heading-${project._id}`}>
+          Edit project
+        </h2>
 
-        <label htmlFor="edit-project-name">Name</label>
+        <label
+          className="form-label"
+          htmlFor={`edit-project-name-${project._id}`}
+        >
+          Name
+        </label>
         <input
-          id="edit-project-name"
+          className="form-input"
+          id={`edit-project-name-${project._id}`}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
 
-        <label htmlFor="edit-project-description">Description</label>
+        <label className="form-label" htmlFor={`edit-project-description-${project._id}`}>
+          Description
+        </label>
         <textarea
-          id="edit-project-description"
+          className="form-input"
+          id={`edit-project-description-${project._id}`}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           required
         />
 
         {error && (
-          <div role="alert">
+          <div className="state-error" role="alert">
             <p>{error}</p>
             {fieldErrors.length > 0 && (
               <ul>
@@ -80,13 +93,20 @@ function EditProjectModal({ project, onClose, onSaved }) {
           </div>
         )}
 
-        <button type="button" onClick={onClose} disabled={saving}>
-          Cancel
-        </button>
+        <div className="modal-actions">
+          <button
+            className="btn btn-secondary"
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+          >
+            Cancel
+          </button>
 
-        <button type="submit" disabled={saving}>
-          {saving ? "Saving..." : "Save"}
-        </button>
+          <button className="btn btn-primary" type="submit" disabled={saving}>
+            {saving ? "Saving..." : "Save"}
+          </button>
+        </div>
       </form>
     </dialog>
   );

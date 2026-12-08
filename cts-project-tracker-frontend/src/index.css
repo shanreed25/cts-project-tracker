@@ -223,6 +223,18 @@ a {
 }
 
 
+/*===================== Messages =====================*/
+/* loading, empty, and error text */
+.state-message {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+
+.state-error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
 /*===================== Keyboard focus ========================*/
 
 /* :focus-visible and .btn-primary, .btn-secondary etc...

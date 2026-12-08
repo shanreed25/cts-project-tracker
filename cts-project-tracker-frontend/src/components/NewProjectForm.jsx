@@ -1,24 +1,25 @@
-import { useState } from 'react';
-import { apiRequest } from '../utils/api.js';
+import { useState } from "react";
+import { apiRequest } from "../utils/api.js";
 import { useAuth } from "../context/AuthContext";
+import "../styles/NewProjectForm.css";
 
 function NewProjectForm({ onProjectCreated }) {
   const { token } = useAuth();
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [fieldErrors, setFieldErrors] = useState([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setError("");
     setFieldErrors([]);
     setSaving(true);
 
     try {
-      const newProject = await apiRequest('/api/projects', {
-        method: 'POST',
+      const newProject = await apiRequest("/api/projects", {
+        method: "POST",
         body: { name, description },
         token,
       });
@@ -26,8 +27,8 @@ function NewProjectForm({ onProjectCreated }) {
       // add it to the project list on the home page
       onProjectCreated(newProject);
 
-      setName('');
-      setDescription('');
+      setName("");
+      setDescription("");
     } catch (err) {
       setError(err.message);
 
@@ -38,27 +39,40 @@ function NewProjectForm({ onProjectCreated }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>New project</h2>
+    <form className="new-project-form" onSubmit={handleSubmit}>
+      
+      <h2 className="new-project-title">New project</h2>
 
-      <label htmlFor="projectName">Name</label>
-      <input
-        id="projectName"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        required
-      />
+      <div className="new-project-field">
 
-      <label htmlFor="projectDescription">Description</label>
-      <textarea
-        id="projectDescription"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        required
-      />
+        <label className="form-label" htmlFor="projectName">
+          Name
+        </label>
+        <input
+          className="form-input"
+          id="projectName"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+      </div>
+
+      <div className="new-project-field">
+
+        <label className="form-label" htmlFor="projectDescription">
+          Description
+        </label>
+        <textarea
+          className="form-input"
+          id="projectDescription"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          required
+        />
+      </div>
 
       {error && (
-        <div role="alert">
+        <div className="state-error" role="alert">
           <p>{error}</p>
           {fieldErrors.length > 0 && (
             <ul>
@@ -70,8 +84,8 @@ function NewProjectForm({ onProjectCreated }) {
         </div>
       )}
 
-      <button type="submit" disabled={saving}>
-        {saving ? 'Creating...' : 'Create project'}
+      <button className="btn btn-primary" type="submit" disabled={saving}>
+        {saving ? "Creating..." : "Create project"}
       </button>
     </form>
   );

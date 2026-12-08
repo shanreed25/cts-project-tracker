@@ -74,7 +74,6 @@ function AdminPage() {
       {/* one card per role, in the order of ROLES */}
       <div className="stat-cards">
         {ROLES.map((role) => (
-          // the class combines the shared card style with the role color, e.g. stat-card-admin
           <div className={`stat-card stat-card-${role}`} key={role}>
             <p className="stat-card-label">
               {roleCounts[role] > 1 ? `${role}s` : `${role}` }

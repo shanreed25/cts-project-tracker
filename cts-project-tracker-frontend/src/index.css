@@ -88,7 +88,7 @@
   --color-nav-text: #334155;
 
   /* inputs and selects */
-  --color-input-bg: #0b0f1a;
+  --color-input-bg: #ffffff;
 
   /* accent text, for colored text */
   --color-cyan-text: #0e7490;
@@ -120,7 +120,7 @@
 
 /*================================ Box sizing ================================ */
 
-Box-sizing *,
+*,
 *::before,
 *::after {
   box-sizing: border-box;
@@ -244,4 +244,19 @@ a {
 :focus-visible {
   outline: 2px solid transparent;
   box-shadow: var(--focus-ring);
+}
+
+/*======================== Progress Bar ====================*/
+.progress-track {
+  height: 8px;
+  background-color: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden; /* clips the fill to the rounded ends */
+}
+
+.progress-fill {
+  background-color: var(--color-cyan);
+  border-radius: 999px;
+  height: 100%;
+  transition: width 0.3s ease; /* how the bar slides when a task changes */
 }

@@ -36,7 +36,7 @@ function HomePage() {
     setProjects((prev) => [...prev, project]);
   }
 
-if (loading) {
+  if (loading) {
     return <p className="state-message">Loading projects...</p>;
   }
 
@@ -55,7 +55,7 @@ if (loading) {
       </div>
 
       {projects.length === 0 ? (
-        
+
         <p className="state-message">You have no projects yet.</p>
 
       ) : (

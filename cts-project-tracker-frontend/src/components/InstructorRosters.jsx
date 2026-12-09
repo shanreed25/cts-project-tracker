@@ -1,38 +1,18 @@
-import { useEffect, useState } from "react";
-import { apiRequest } from "../utils/api.js";
-import { useAuth } from "../context/AuthContext";
+import useFetch from "../hooks/useFetch.js";
 
 /*
   instructor list of their rosters
-  has its own loading and error state
+  has its own loading and error state (from useFetch)
 */
 function InstructorRosters() {
-  const [rosters, setRosters] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const { token } = useAuth();
-
-  useEffect(() => {
-    async function getRosters() {
-      try {
-        const data = await apiRequest("/api/rosters/mine", { token });
-        setRosters(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getRosters();
-  }, [token]);
+  // rename data to rosters because my code already used rosters before the hook
+  const { data: rosters, loading, error } = useFetch("/api/rosters/mine");
 
   return (
     <section>
-      <div className="home-heading-row">
-        {/* <h2 className="home-heading">Instructor Rosters</h2> */}
-      </div>
+      {/* <div className="home-heading-row">
+        <h2 className="home-heading">Instructor Rosters</h2>
+      </div> */}
 
       {loading && <p className="state-message">Loading rosters...</p>}
 

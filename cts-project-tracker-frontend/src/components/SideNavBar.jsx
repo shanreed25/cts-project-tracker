@@ -11,6 +11,7 @@ export default function SideNavBar({ isOpen, onClose }) {
       className={isOpen ? "side-nav-bar side-nav-bar-open" : "side-nav-bar"}
     >
       <nav aria-label="Main Area">
+        {/*====================== For All Users ============================== */}
         <div className="side-nav-bar-user">
           <div className="side-nav-bar-user-row">
             <span className="side-nav-bar-username">{user?.username}</span>
@@ -28,6 +29,7 @@ export default function SideNavBar({ isOpen, onClose }) {
           Dashboard
         </NavLink>
 
+        {/*====================== Admin Only ============================== */}
         {user?.role === "admin" && (
           <>
             <p className="side-nav-bar-label">ADMIN</p>
@@ -47,6 +49,20 @@ export default function SideNavBar({ isOpen, onClose }) {
 
             <NavLink
               to="/admin/rosters"
+              className="side-nav-bar-link"
+              onClick={onClose}
+            >
+              Rosters
+            </NavLink>
+          </>
+        )}
+
+        {/*====================== Instructors Only ============================== */}
+        {user?.role === "instructor" && (
+          <>
+            <p className="side-nav-bar-label">INSTRUCTOR</p>
+            <NavLink
+              to="/rosters"
               className="side-nav-bar-link"
               onClick={onClose}
             >

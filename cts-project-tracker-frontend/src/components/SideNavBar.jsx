@@ -26,7 +26,7 @@ export default function SideNavBar({ isOpen, onClose }) {
              on every page 
         */}
         <NavLink to="/" end className="side-nav-bar-link" onClick={onClose}>
-          Dashboard
+          Projects
         </NavLink>
 
         {/*====================== Admin Only ============================== */}

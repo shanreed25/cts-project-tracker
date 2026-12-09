@@ -18,7 +18,8 @@
 
 | Dark | Light |
 |---|---|
-| ![Dashboard in the dark theme](screenshots/dashboard-dark.png) | ![Dashboard in the light theme](screenshots/dashboard-light.png) |
-| ![Project details in the dark theme](screenshots/project-dark.png) | ![Project details in the light theme](screenshots/project-light.png) |
+| ![Register in the dark theme](screenshots/dark_register.png) | ![Login in the light theme](screenshots/light_login.png) |
+| ![Projects in the dark theme](screenshots/projectdetailspage.png) | ![Projects in the light theme](screenshots/project-light.png) |
+| ![Project details in the dark theme](screenshots/projectdetailspage.png) | ![Project details in the light theme](screenshots/project-light.png) |
  
 

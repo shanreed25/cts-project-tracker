@@ -114,4 +114,60 @@ router.put(
   },
 );
 
+/*
+  PUT /api/rosters/:id/instructor
+  admin only route that sets or 
+  clears the roster's instructor
+  to set, body: { instructorId: "id" } 
+  to clear, body: { instructorId: null }
+*/
+router.put(
+  "/:id/instructor",
+  authMiddleware,
+  requireRole("admin"),
+  async (req, res) => {
+    const { instructorId } = req.body;
+
+    if (instructorId !== null && typeof instructorId !== "string") {
+      return res
+        .status(400)
+        .json({ message: "instructorId must be an id or null" });
+    }
+
+    const roster = await Roster.findById(req.params.id);
+
+    if (!roster) {
+      return res.status(404).json({ message: "Roster not found" });
+    }
+
+    if (instructorId === null) {
+      roster.instructor = null; // clear the instructor
+    } else {
+
+      const instructor = await User.findOne({
+        _id: instructorId,
+        role: "instructor",
+      });
+
+      if (!instructor) {
+        return res.status(400).json({
+          message: "Instructor must be a user with the instructor role",
+        });
+      }
+
+      roster.instructor = instructor._id;
+    }
+
+    await roster.save();
+
+    // use usernames and emails instead  of ids
+    await roster.populate([
+      { path: "instructor", select: "username email" },
+      { path: "students", select: "username email" },
+    ]);
+
+    res.json(roster);
+  },
+);
+
 export default router;

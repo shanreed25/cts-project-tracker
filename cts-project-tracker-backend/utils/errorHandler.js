@@ -19,7 +19,7 @@ export default function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: "Invalid id" });
   }
 
-  // 11000 is MongoDB's duplicate key error (username or email already taken)
+  // 11000 is MongoDB's duplicate key error
   if (err.code === 11000) {
     /*
       keyPattern holds the field that was duplicated

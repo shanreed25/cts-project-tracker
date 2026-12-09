@@ -70,6 +70,16 @@ Copy `.env.example` to `.env` and fill in the values.
 - The password field uses `select: false` which means it is excluded from queries, and it isn't returned unless you ask for it with `.select('+password')`
 
 
+### Roster
+
+A roster is a class: a name, one instructor, and a list of students. A student can be in more than one roster.
+
+| Field        | Type                       | Rules                                                      |
+| :----------- | :------------------------- | :--------------------------------------------------------- |
+| `name`       | String                     | required, unique, trimmed (the class name, such as `RTT-44`) |
+| `instructor` | ObjectId ref `User`        | optional, so a roster can exist before it has an instructor |
+| `students`   | Array of ObjectId ref `User` | empty by default                                           |
+
 ### Project
 
 | Field         | Type                  | Rules                          |
@@ -108,6 +118,23 @@ Copy `.env.example` to `.env` and fill in the values.
 - `GET /api/users` and `PATCH /api/users/:id/role` need a token from an admin account. Other roles get `403`.
 - An admin cannot remove their own admin role (`400`).
 
+
+### Rosters
+> Token required on every route, and every route is admin only (other roles get `403`)
+
+| Method | Endpoint                     | Description                                              | Success |
+| :----- | :--------------------------- | :------------------------------------------------------- | :------ |
+| POST   | `/api/rosters`               | Create an empty roster with a class name                 | 201     |
+| GET    | `/api/rosters`               | List every roster, A to Z by name, with the instructor and students filled in | 200     |
+| PUT    | `/api/rosters/:id/students`  | Replace the roster's student list                        | 200     |
+
+- Create body: `{ "name": "RTT-44" }`. Only `name` is read. A missing name returns `400` with a validation message, and a repeated name returns `400` ("A class with this name already exists").
+- List response: an array of rosters. `instructor` and each item in `students` contain only `_id`, `username`, and `email`. `instructor` is missing until one is assigned.
+- Set students body: `{ "studentIds": ["<id>", "<id>"] }`. An empty array clears the roster.
+  - `studentIds` must be an array of strings (`400` otherwise), and repeated ids are removed.
+  - Every id must belong to a user with the `student` role (`400` "Every id must belong to a student").
+  - An invalid id returns `400` ("Invalid id"), and an unknown roster returns `404`.
+  - The response is the updated roster, with the instructor and students filled in.
 
 ### Projects
 > Token required on every route

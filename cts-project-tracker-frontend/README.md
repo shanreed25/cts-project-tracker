@@ -34,6 +34,7 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 | `/login`        | `LoginPage`          | Logged out      | Redirect to `/`         | Done        |
 | `/register`     | `RegisterPage`       | Logged out      | Redirect to `/`         | Done        |
 | `/admin`        | `AdminPage`          | Admins          | Redirect to `/`         | Done        |
+| `/admin/rosters` | `RostersPage`       | Admins          | Redirect to `/`         | In Progress |
 | `/projects/:id` | `ProjectDetailsPage` | Logged in       | Redirect to `/login`    | Done        |
 | `*`             | `NotFoundPage`       | Logged in       | Redirect to `/login`    | Done |
 
@@ -85,6 +86,19 @@ Vite reads `.env` only when it starts, so restart `npm run dev` after changing i
 - A role change applies the next time that user logs in, because the role is stored in their token.
 - The role list in `utils/constants.js` (`ROLES`) is a copy of `ROLES` in the backend's `models/User.js`. Update both if the roles change.
 
+## Rosters page
+
+- Opened from the Rosters link under ADMIN in the sidebar, at `/admin/rosters`. Admins only; the backend enforces the role on every roster request.
+- `NewRosterForm` creates a roster with `POST /api/rosters` (the class name). It calls the page's `onRosterCreated` prop, and the page puts the new roster at the top of the list. After a refresh the list is in A to Z order.
+- The list comes from `GET /api/rosters` and shows the class name, the instructor ("No instructor yet" until one is assigned), and the number of students.
+- Manage students opens `RosterStudentsModal`:
+  - It loads every user from `GET /api/users` and keeps the students.
+  - A search box filters the list by username or email. Students ticked and then hidden by the search stay selected, and "N selected" is announced to screen readers (`role="status"`).
+  - Saved students who are no longer students (for example a promoted user) are dropped from the selection when the list loads, so Save does not fail.
+  - If the student list cannot load, Save is disabled.
+  - Save sends `PUT /api/rosters/:id/students`, then the page swaps in the updated roster and closes the modal.
+- The form stays on screen if the list request fails, so one failed request does not hide the whole page.
+
 ## Errors
 
 - `apiRequest` in `src/utils/api.js` throws an `Error` when the response is not OK. `err.message` is the backend's message, and `err.errors` is the list of validation messages (or an empty array).
@@ -102,12 +116,15 @@ src/
     NavBar.jsx
     NewProjectForm.jsx
     EditProjectModal.jsx
+    NewRosterForm.jsx
+    RosterStudentsModal.jsx
     NewTaskForm.jsx
     TaskItem.jsx
     EditTaskModal.jsx
   pages/
     HomePage.jsx
     AdminPage.jsx
+    RostersPage.jsx
     RegisterPage.jsx
     LoginPage.jsx
     NotFoundPage.jsx

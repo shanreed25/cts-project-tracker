@@ -3,7 +3,7 @@ import { apiRequest } from "../utils/api.js";
 import { useAuth } from "../context/AuthContext";
 import "../styles/NewProjectForm.css";
 
-function NewRosterForm() {
+function NewRosterForm({ onRosterCreated }) {
   const { token } = useAuth();
 
   const [name, setName] = useState("");
@@ -27,6 +27,13 @@ function NewRosterForm() {
         body: { name },
         token,
       });
+
+      /*
+        tell the roster page about the 
+        new roster so it can be added 
+        to the list
+      */
+      onRosterCreated(roster);
 
       setCreatedName(roster.name);
 

@@ -1,13 +1,20 @@
 # CTS Project Tracker: Backend
 **A backend REST API that handles user accounts, project management, and individual tasks.**
 
+## Overview
 
-### Requirements
+- A REST API built with Node.js, Express 5, and MongoDB (through Mongoose).
+- Users register and log in and get a JSON Web Token (JWT). Passwords are hashed with bcrypt.
+- Users own projects, and projects hold tasks. Only the owner can see or change their own projects and tasks.
+- There are three roles: `admin`, `instructor`, and `student`. New accounts are always students, and an admin changes roles.
+- Deployed as a Render Web Service connected to MongoDB Atlas.
 
-- Node.js 20 or newer
+## Requirements
+
+- Node.js 20.19 or newer
 - A MongoDB Atlas cluster (or any MongoDB database) and its connection string
 
-### Steps
+## Setup
 
 1. Clone the repository and open the backend folder:
 
@@ -18,8 +25,7 @@
 
 2. Install the dependencies: `npm install`
 
-
-3. Create your `.env` file from the example and fill in the values (see "Environment variables" below)
+3. Create your `.env` file from the example and fill in the values 
 
 4. Make sure your MongoDB Atlas network access allows your IP address.
 
@@ -40,129 +46,9 @@ npm run set-role -- you@example.com admin
 
 The frontend lives in `../cts-project-tracker-frontend`. Its README has its own setup steps. Start the backend first, and make sure `CLIENT_URL` in the backend `.env` matches the frontend URL (`http://localhost:5173` in development).
 
-
-
-## Environment variables
-
-Copy `.env.example` to `.env` and fill in the values.
-
-| Variable         | What it is                                                     |
-| :--------------- | :------------------------------------------------------------- |
-| `MONGO_URI`      | MongoDB Atlas connection string                                |
-| `PORT`           | Port the API runs on (default `3000`)                          |
-| `JWT_SECRET`     | Long random string used to sign tokens                         |
-| `JWT_EXPIRES_IN` | How long a token lasts, such as `1h`                           |
-| `CLIENT_URL`     | Frontend URL allowed by CORS, `http://localhost:5173` in dev (no trailing slash) |
-
-
-
-## Data models
-
-### User
-
-| Field      | Type   | Rules                                                           |
-| :--------- | :----- | :-------------------------------------------------------------- |
-| `username` | String | required, unique, trimmed                                       |
-| `email`    | String | required, unique, lowercase, valid format                       |
-| `password` | String | required, min 8 characters, max 72 characters, hashed            |
-| `role`     | String | one of `admin`, `instructor`, `student`; defaults to `student`  |
-
-- The password field uses `select: false` which means it is excluded from queries, and it isn't returned unless you ask for it with `.select('+password')`
-
-
-### Roster
-
-A roster is a class: a name, one instructor, and a list of students. A student can be in more than one roster.
-
-| Field        | Type                       | Rules                                                      |
-| :----------- | :------------------------- | :--------------------------------------------------------- |
-| `name`       | String                     | required, unique, trimmed (the class name, such as `RTT-44`) |
-| `instructor` | ObjectId ref `User`        | optional, so a roster can exist before it has an instructor |
-| `students`   | Array of ObjectId ref `User` | empty by default                                           |
-
-### Project
-
-| Field         | Type                  | Rules                          |
-| :------------ | :-------------------- | :----------------------------- |
-| `name`        | String                | required, trimmed              |
-| `description` | String                | required, trimmed                      |
-| `user`        | ObjectId ref `User`   | required, set from `req.user`  |
-
-### Task
-
-| Field         | Type                     | Rules                                                  |
-| :------------ | :----------------------- | :----------------------------------------------------- |
-| `title`       | String                   | required, trimmed                                      |
-| `description` | String                   | required, trimmed                                              |
-| `status`      | String                   | enum: `To Do`, `In Progress`, `Done`; default `To Do`  |
-| `project`     | ObjectId ref `Project`   | required, set from the `:projectId` route parameter    |
-
-
-## API endpoints
-
-### Users
-
-| Method | Endpoint              | Description                                      | Success |
-| :----- | :-------------------- | :----------------------------------------------- | :------ |
-| POST   | `/api/users/register` | Create a user                                    | 201     |
-| POST   | `/api/users/login`    | Verify email and password                        | 200     |
-| GET    | `/api/users`          | List all users (admin only)                      | 200     |
-| PATCH  | `/api/users/:id/role` | Change a user's role (admin only)                | 200     |
-
-- Register body: `{ "username": "...", "email": "...", "password": "..." }`
-- Register response: `{ "token": "......", "user": {....} }`
-- Login body: `{ "email": "...", "password": "..." }`
-- Login response: `{ "message": "Login successful","token": "......", "user": {....} }`
-- Change role body: `{ "role": "admin" | "instructor" | "student" }`
-- Change role response: the updated user `{....}`
-- `GET /api/users` and `PATCH /api/users/:id/role` need a token from an admin account. Other roles get `403`.
-- An admin cannot remove their own admin role (`400`).
-
-
-### Rosters
-> Token required on every route, and every route is admin only (other roles get `403`)
-
-| Method | Endpoint                     | Description                                              | Success |
-| :----- | :--------------------------- | :------------------------------------------------------- | :------ |
-| POST   | `/api/rosters`               | Create an empty roster with a class name                 | 201     |
-| GET    | `/api/rosters`               | List every roster, A to Z by name, with the instructor and students filled in | 200     |
-| PUT    | `/api/rosters/:id/students`  | Replace the roster's student list                        | 200     |
-
-- Create body: `{ "name": "RTT-44" }`. Only `name` is read. A missing name returns `400` with a validation message, and a repeated name returns `400` ("A class with this name already exists").
-- List response: an array of rosters. `instructor` and each item in `students` contain only `_id`, `username`, and `email`. `instructor` is missing until one is assigned.
-- Set students body: `{ "studentIds": ["<id>", "<id>"] }`. An empty array clears the roster.
-  - `studentIds` must be an array of strings (`400` otherwise), and repeated ids are removed.
-  - Every id must belong to a user with the `student` role (`400` "Every id must belong to a student").
-  - An invalid id returns `400` ("Invalid id"), and an unknown roster returns `404`.
-  - The response is the updated roster, with the instructor and students filled in.
-
-### Projects
-> Token required on every route
-
-| Method | Endpoint            | Description                                                                | Success     |
-| :----- | :------------------ | :------------------------------------------------------------------------- | :---------- |
-| POST   | `/api/projects`     | Create a project for the logged in user                                    | 201         |
-| GET    | `/api/projects`     | List only the projects that belong to the logged in user                   | 200         |
-| GET    | `/api/projects/:id` | Get one project that belong to the logged in user                          | 200         |
-| PUT    | `/api/projects/:id` | Update a project that belong to the logged in user                         | 200         |
-| DELETE | `/api/projects/:id` | Delete a project (and all its tasks) that belongs to the logged in user    | 200         |
-
-
-### Tasks
-> Token required on every route
-
-| Method | Endpoint                         | Description                                                      | Success |
-| :----- | :------------------------------- | :--------------------------------------------------------------- | :------ |
-| POST   | `/api/projects/:projectId/tasks` | Create a task in a project for the logged in user                | 201     |
-| GET    | `/api/projects/:projectId/tasks` | List all tasks in a project that belong to the logged in user    | 200     |
-| PUT    | `/api/tasks/:taskId`             | Update a task that belong to the logged in user                  | 200     |
-| DELETE | `/api/tasks/:taskId`             | Delete a task that belong to the logged in user                  | 200     |
-
-
-
 ## Roles
 
-> Every user has a `role` of `admin`, `instructor`, or `student`. To add a `role` of `admin`, `instructor` the user must already be registered
+> Every user has a `role` of `admin`, `instructor`, or `student`. To add a `role` of `admin` or `instructor` the user must already be registered.
 
 - New accounts from `/api/users/register` are always `student`. A `role` sent in the register body is ignored.
 - Only an admin can change a user's role, using `PATCH /api/users/:id/role`.
@@ -174,9 +60,99 @@ A roster is a class: a name, one instructor, and a list of students. A student c
 | 403    | Logged in, but the account's role is not allowed     |
 
 
-## Scripts
-
-### Set a user's role
+### Script To Set a user's role
 
 > Sets the role of an existing user from the command line. Use this to create the first admin, since the role route itself requires an admin.
 - `npm run set-role -- <email> <admin|instructor|student>`
+
+## Live API
+
+- [API](https://cts-project-tracker-backend.onrender.com)
+    - Render's free tier, sleeps after about 15 minutes without requests, so the first request takes a while
+
+## Folder structure
+
+```
+cts-project-tracker-backend/
+  server.js                  starts the app
+  config/connection.js       connects to MongoDB
+  models/
+    User.js                  users and the ROLES list
+    Project.js
+    Task.js
+    Roster.js                (extra feature)
+  routes/
+    index.js                 mounts /api and the 404 catch-all
+    api/
+      index.js               mounts each route file
+      userRoutes.js
+      projectRoutes.js
+      taskRoutes.js
+      rosterRoutes.js        (extra feature)
+  utils/
+    auth.js                  signToken, authMiddleware, requireRole
+    errorHandler.js          turns errors into JSON responses
+  scripts/setRole.js         command line tool to set a user's role
+  .env / .env.example        secrets (the real .env is not tracked by git)
+```
+
+
+## API endpoints
+
+Every endpoint grouped by resource(Current as of 12/9/2026).
+
+Every route except register and login needs an `Authorization: Bearer <token>` header. A missing or expired token returns 401.
+
+### Users
+
+| Method | Endpoint | Access | Description |
+| :-- | :-- | :-- | :-- |
+| POST | `/api/users/register` | Public | Creates a student account and returns `{ token, user }` (201). Any `role` in the body is ignored. |
+| POST | `/api/users/login` | Public | Checks email and password and returns `{ message, token, user }` (200). A wrong email or password gets the same 401 message. |
+| GET | `/api/users` | Admin | Lists all users, A to Z by username. |
+| PATCH | `/api/users/:id/role` | Admin | Changes one user's role. Rejects unknown roles (400), blocks an admin from removing their own admin role (400), and returns 404 for an unknown user. |
+
+#### User Request Bodies
+- `POST /api/users/register` needs `username`, `email` and `password` (8 to 72 characters)
+- `POST /api/users/login` needs `email` and `password`
+
+
+### Projects
+
+Users can only see and change their own projects. The owner comes from the token, never from the request body.
+
+| Method | Endpoint | Access | Description |
+| :-- | :-- | :-- | :-- |
+| POST | `/api/projects` | Logged in | Creates a project owned by the logged-in user (201). |
+| GET | `/api/projects` | Logged in | Lists only the logged-in user's projects. |
+| GET | `/api/projects/:id` | Owner | Gets one project. Returns 404 if the project does not exist and 403 if it belongs to someone else. |
+| PUT | `/api/projects/:id` | Owner | Updates `name` and `description` only. |
+| DELETE | `/api/projects/:id` | Owner | Deletes the project and all its tasks. |
+
+#### Project Request Bodies
+- `POST /api/projects` needs `name` and `description`.
+- `POST /api/projects/:projectId/tasks` needs `title` and `description`, and `status` is optional (To Do, In Progress or Done, default To Do).
+
+
+### Tasks
+
+Task routes check ownership through the task's parent project.
+
+| Method | Endpoint | Access | Description |
+| :-- | :-- | :-- | :-- |
+| POST | `/api/projects/:projectId/tasks` | Owner of project | Creates a task in the project (201). |
+| GET | `/api/projects/:projectId/tasks` | Owner of project | Lists the project's tasks. |
+| PUT | `/api/tasks/:taskId` | Owner of parent project | Updates only the fields that were sent (`title`, `description`, `status`). |
+| DELETE | `/api/tasks/:taskId` | Owner of parent project | Deletes a task. |
+
+### Rosters (extra feature)
+
+Rosters are beyond the standard Pro-Tasker requirements.
+
+| Method | Endpoint | Access | Description |
+| :-- | :-- | :-- | :-- |
+| POST | `/api/rosters` | Admin | Creates an empty roster from `name` (201). |
+| GET | `/api/rosters` | Admin | Lists every roster A to Z, with the instructor and students filled in. |
+| PUT | `/api/rosters/:id/students` | Admin | Replaces the student list with `{ studentIds: [...] }`. An empty list clears it. |
+| PUT | `/api/rosters/:id/instructor` | Admin | Sets the instructor with `{ instructorId: "..." }` or clears it with `{ instructorId: null }`. |
+| GET | `/api/rosters/mine` | Instructor | Lists the rosters where the logged-in user is the instructor, with students filled in. Admins get 403. |

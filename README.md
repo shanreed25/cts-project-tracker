@@ -16,3 +16,8 @@
 | ![Dashboard in the dark theme](screenshots/dashboard-dark.png) | ![Dashboard in the light theme](screenshots/dashboard-light.png) |
 | ![Project details in the dark theme](screenshots/project-dark.png) | ![Project details in the light theme](screenshots/project-light.png) |
  
+
+## Setup and API documentation
+
+- [Backend README](cts-project-tracker-backend/README.md): setup, environment variables, data models, and every API endpoint
+- [Frontend README](cts-project-tracker-frontend/README.md): setup and how the app is organized

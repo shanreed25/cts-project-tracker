@@ -1,6 +1,6 @@
 # CTS Project Tracker
 
-**A full-stack MERN app for managing projects. The app has three roles. Instructors create projects for students, either from scratch or from a reusable template and assign each project to a student. Students log in to their own dashboard, work on assigned projects, and create projects of their own. An admin manages accounts and decides who is an instructor. Admins can also do everything an instructor can. Projects are not tied to one subject: a project can be a YouTube channel brand, a website, a game, an animation, or anything else. Every project holds tasks with a title, description, and status (To Do, In Progress, Done), so instructors and students can both see progress at a glance.**
+**A full-stack MERN app for managing projects. Every user registers as a student and logs in to their own dashboard, where they create, edit, and delete their own projects. Projects are private to their owner. Each project holds tasks with a title, description, and status (To Do, In Progress, Done), and a progress bar shows how many tasks are done. Projects are not tied to one subject: a project can be a YouTube channel brand, a website, a game, an animation, or anything else. The app has three roles. An admin manages user accounts, decides who is an instructor, and creates class rosters. Each roster gets its students and one instructor. Instructors can see the rosters assigned to them and the students in each one.**
 
 
 ## Live site

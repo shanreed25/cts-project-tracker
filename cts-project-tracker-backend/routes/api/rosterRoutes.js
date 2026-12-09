@@ -80,7 +80,7 @@ router.put(
     }
 
     /*
-      sanitizeFilter is on,\
+      sanitizeFilter is on
       so a plain $in would be treated as
       a value to match and find nothing; 
       mongoose.trusted marks it as valid

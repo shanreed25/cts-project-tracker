@@ -80,7 +80,7 @@ function HomePage() {
 
   return (
     <>
-      <h1 className="home-title">Welcome, {user.username}</h1>
+      {/* <h1 className="home-title">Welcome, {user.username}</h1> */}
 
       <NewProjectForm onProjectCreated={handleProjectCreated} />
 

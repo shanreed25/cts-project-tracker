@@ -13,6 +13,11 @@
 
 <body>
   <div id="root"></div>
+  <script>
+  // runs before the first paint, so the saved theme is already on <html>
+  var usertheme = localStorage.getItem("theme");
+  document.documentElement.setAttribute("data-theme", usertheme === "light" ? "light" : "dark");
+</script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

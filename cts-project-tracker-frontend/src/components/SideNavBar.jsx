@@ -11,6 +11,7 @@ export default function SideNavBar({ isOpen, onClose }) {
       className={isOpen ? "side-nav-bar side-nav-bar-open" : "side-nav-bar"}
     >
       <nav aria-label="Main Area">
+        {/*====================== For All Users ============================== */}
         <div className="side-nav-bar-user">
           <div className="side-nav-bar-user-row">
             <span className="side-nav-bar-username">{user?.username}</span>
@@ -25,18 +26,47 @@ export default function SideNavBar({ isOpen, onClose }) {
              on every page 
         */}
         <NavLink to="/" end className="side-nav-bar-link" onClick={onClose}>
-          Dashboard
+          Projects
         </NavLink>
 
+        {/*====================== Admin Only ============================== */}
         {user?.role === "admin" && (
           <>
             <p className="side-nav-bar-label">ADMIN</p>
             <NavLink
               to="/admin"
+              /*
+               without "end" User Management
+               would stay highlighted on /admin/rosters to
+               because the path starts with /admin
+              */
+              end
               className="side-nav-bar-link"
               onClick={onClose}
             >
               User Management
+            </NavLink>
+
+            <NavLink
+              to="/admin/rosters"
+              className="side-nav-bar-link"
+              onClick={onClose}
+            >
+              Rosters
+            </NavLink>
+          </>
+        )}
+
+        {/*====================== Instructors Only ============================== */}
+        {user?.role === "instructor" && (
+          <>
+            <p className="side-nav-bar-label">INSTRUCTOR</p>
+            <NavLink
+              to="/rosters"
+              className="side-nav-bar-link"
+              onClick={onClose}
+            >
+              Rosters
             </NavLink>
           </>
         )}

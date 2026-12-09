@@ -1,12 +1,12 @@
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
 
-const EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
+const EXPIRES_IN = process.env.JWT_EXPIRES_IN || "1h";
 
 export function signToken(user) {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    throw new Error('JWT_SECRET is not set. Add it to your .env file.');
+    throw new Error("JWT_SECRET is not set. Add it to your .env file.");
   }
 
   const payload = {
@@ -27,22 +27,25 @@ export function authMiddleware(req, res, next) {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    return next(new Error('JWT_SECRET is not set. Add it to your .env file.'));
+    return next(new Error("JWT_SECRET is not set. Add it to your .env file."));
   }
 
-  const [scheme, token] = req.headers.authorization?.split(' ') ?? [];
+  const [scheme, token] = req.headers.authorization?.split(" ") ?? [];
 
-  if (scheme !== 'Bearer' || !token) {
-    return res.status(401).json({ message: 'You must be logged in to do that' });
+  if (scheme !== "Bearer" || !token) {
+    return res
+      .status(401)
+      .json({ message: "You must be logged in to do that" });
   }
 
   try {
     req.user = jwt.verify(token, secret);
     next();
   } catch (err) {
-    const message = err.name === 'TokenExpiredError'
-      ? 'Your session has expired, please log in again'
-      : 'Invalid token';
+    const message =
+      err.name === "TokenExpiredError"
+        ? "Your session has expired, please log in again"
+        : "Invalid token";
     return res.status(401).json({ message });
   }
 }
@@ -60,7 +63,9 @@ export function requireRole(...roles) {
     // If req.user's role is not in the allowed list, stop here.
     // 403 means "logged in, but not allowed"
     if (!roles.includes(req.user?.role)) {
-      return res.status(403).json({ message: 'You do not have permission to do that' });
+      return res
+        .status(403)
+        .json({ message: "You do not have permission to do that" });
     }
 
     // role is allowed, so move on to the route handler.

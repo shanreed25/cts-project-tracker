@@ -1,121 +1,117 @@
 # CTS Project Tracker (Frontend)
-**A React app for the CTS Project Tracker API with user accounts, projects, and tasks.**
+**The React frontend for CTS Project Tracker, a full-stack MERN application. CTS Project Tracker is a custom project built for Creative Tech Studio, a youth coding and AI program. Users register, log in, create projects, and track each project's tasks through To Do, In Progress, and Done. Admins manage user roles and class rosters, and instructors see the rosters assigned to them.**
 
 
-## Technologies
+## Live site
+- [App](https://cts-project-tracker-frontend.onrender.com/)
 
-- React 19 with Vite
-- React Router (`react-router`)
+## Features
+ 
+- **Accounts:** register, log in, and log out. New accounts are always students.
+- **Sessions:** the JWT is saved and sent with every request. An expired session logs the user out when the app loads or when the API returns 401.
+- **Projects:** create, view, edit, and delete your own projects. The dashboard shows each project as a card with a progress bar.
+- **Tasks:** create, edit, and delete tasks inside a project. Tasks are shown in three status columns, and a status dropdown saves right away.
+- **User management (admins):** role counts and a table of every user, with a dropdown to change each role.
+- **Rosters (extra):** admins create classes, choose students, and assign an instructor. Instructors see their own rosters.
+- **Light and dark themes** with a toggle, and a responsive layout for phone, tablet, and desktop.
+ 
+## Tech stack
+ 
+| Package | Used for |
+| :-- | :-- |
+| `react`, `react-dom` (19) | The UI |
+| `react-router` (8) | Pages, links, and redirects |
+| `vite`, `@vitejs/plugin-react` | Dev server and build |
+| `oxlint` | Linting |
+ 
+## Run it locally
+ 
+The frontend needs the backend running. Set up the backend first by following `cts-project-tracker-backend/README.md`
+ 
+1. Clone the repository and open the frontend folder
+ 
+2. Install the packages: `npm install`
+ 
+3. Copy `.env.example` to `.env`
+ 
+4. Start the backend, then start the frontend: `npm run dev`
+ 
+5. Open `http://localhost:5173`
+ - Vite reads `VITE_API_URL` only when it starts, so restart `npm run dev` after changing `.env`.
 
+## API endpoints
+ 
+**The frontend calls the backend's REST API. Find More Details About The API Endpoints [here](../cts-project-tracker-backend/README.md)**
+ 
+| Group | Endpoints |
+| :-- | :-- |
+| Users | `POST /api/users/register`, `POST /api/users/login`, `GET /api/users`, `PATCH /api/users/:id/role` |
+| Projects | `POST`, `GET /api/projects`, and `GET`, `PUT`, `DELETE /api/projects/:id` |
+| Tasks | `POST`, `GET /api/projects/:projectId/tasks`, and `PUT`, `DELETE /api/tasks/:taskId` |
+| Rosters (extra) | `POST`, `GET /api/rosters`, `PUT /api/rosters/:id/students`, `PUT /api/rosters/:id/instructor`, `GET /api/rosters/mine` |
 
-## Getting started
-
-> The backend must be running first (see the backend README).
-
-```
-cp .env.example .env
-npm install
-npm run dev
-```
-
-**The app runs at `http://localhost:5173`**
-
-| Variable       | What it is                                          |
-| :------------- | :-------------------------------------------------- |
-| `VITE_API_URL` | Backend base URL, `http://localhost:3000` in dev    |
-
-Vite reads `.env` only when it starts, so restart `npm run dev` after changing it.
+> 
 
 ## Routes
 
-| Path            | Page                 | Who can see it  | If not allowed          | Status      |
-| :-------------- | :------------------- | :-------------- | :---------------------- | :---------- |
-| `/`             | `HomePage`           | Logged in       | Redirect to `/login`    | In Progress |
-| `/login`        | `LoginPage`          | Logged out      | Redirect to `/`         | Done        |
-| `/register`     | `RegisterPage`       | Logged out      | Redirect to `/`         | Done        |
-| `/admin`        | `AdminPage`          | Admins          | Redirect to `/`         | Done        |
-| `/projects/:id` | `ProjectDetailsPage` | Logged in       | Redirect to `/login`    | Done        |
-| `*`             | `NotFoundPage`       | Logged in       | Redirect to `/login`    | Done |
-
-- `BrowserRouter` wraps the app in `src/main.jsx`, and the routes are defined in `src/App.jsx`.
-- Every route is nested inside a layout route that renders `NavBar`; the current page appears in NavBar's `<Outlet />`.
-- Nav links use `<NavLink>`, so the page does not reload and React state is kept.
-
-## Login state
-
-- `AuthProvider` in `src/context/AuthContext.jsx` holds the token and user in state and saves them to localStorage (`token`, `user`), so a refresh keeps the user logged in.
-- Components get the session with the `useAuth()` hook: `token`, `user`, `isLoggedIn`, `login`, `register`, and `logout`. No auth data is passed as props, and only `AuthContext.jsx` reads or writes localStorage.
-- `login` and `register` call the API and save the session. They do not catch errors, so the Login and Register pages still show the backend's message.
-- Log out removes both localStorage keys and sets the token and user to `null`.
-- An expired token logs the user out: `AuthProvider` checks the token's expiry time when the app loads, and logs out when any request with a token gets a 401.
-- The `/admin` check in the frontend only hides the page; the backend enforces the admin role on every admin request.
-
-## Register page
-
-- Sends username, email, and password to `POST /api/users/register`. Every new account is a student.
-- The confirm password field is only checked in the browser.
-- `minLength` and `maxLength` on the password input match the User model (8 to 72 characters).
-- On success, the new user is logged in right away and sent to `/`.
-- If the backend rejects the form, the page shows its message, plus a list of field messages for validation errors.
-
-
-## Home page (dashboard)
-
-- Greets the user and lists their own projects from `GET /api/projects`. The backend only returns projects the user owns.
-- `NewProjectForm` (in `src/components/`) creates a project with `POST /api/projects`. Name and description are both required.
-- After the backend saves the project, the form calls HomePage's `onProjectCreated` prop with it, and HomePage adds it to the list without loading the list again.
-- Planned: the dashboard will look different for each role (admin, instructor, student). Every role keeps their own project list.
-
-
-## Project details page
-
-- Opened from a project name on the dashboard. Reads the project id from the URL with `useParams`.
-- Loads the project (`GET /api/projects/:id`) and its tasks (`GET /api/projects/:projectId/tasks`) at the same time with `Promise.all`.
-- Edit project opens `EditProjectModal`, which sends `PUT /api/projects/:id` with the name and description. The page shows the saved project when the backend responds.
-- Delete project asks for confirmation, sends `DELETE /api/projects/:id` (the backend also deletes the project's tasks), then goes to the dashboard. The Back button does not return to the deleted project.
-- `NewTaskForm` adds a task with `POST /api/projects/:projectId/tasks`.
-- Each task is a `TaskItem`: the status dropdown saves right away with `PUT /api/tasks/:taskId`, Edit opens `EditTaskModal` to change the title, description, and status, and Delete asks for confirmation and sends `DELETE /api/tasks/:taskId`.
-- A failed project delete shows its message under the buttons and keeps the project on screen.
-
-## Admin page
-
-- Lists every user (username, email, role) from `GET /api/users`.
-- Each user's role has a dropdown; changing it sends `PATCH /api/users/:id/role` and updates that row with the user the backend returns.
-- The logged-in admin's own dropdown is disabled, since the backend does not let an admin remove their own admin role.
-- A role change applies the next time that user logs in, because the role is stored in their token.
-- The role list in `utils/constants.js` (`ROLES`) is a copy of `ROLES` in the backend's `models/User.js`. Update both if the roles change.
-
-## Errors
-
-- `apiRequest` in `src/utils/api.js` throws an `Error` when the response is not OK. `err.message` is the backend's message, and `err.errors` is the list of validation messages (or an empty array).
-- Each page or form catches the error, saves the message in state, and shows it with `role="alert"`.
-
+**All routes are nested inside one layout route that renders `AppLayout` (header, sidebar, and page area). Each route shows its page or redirects with `<Navigate>`.**
+ 
+| Path | Page | Who can see it | Otherwise |
+| :-- | :-- | :-- | :-- |
+| `/` | `HomePage` (dashboard) | Logged in | Redirect to `/login` |
+| `/login` | `LoginPage` | Logged out | Redirect to `/` |
+| `/register` | `RegisterPage` | Logged out | Redirect to `/` |
+| `/projects/:id` | `ProjectDetailsPage` | Logged in | Redirect to `/login` |
+| `/admin` | `AdminPage` | Admins | Redirect to `/` |
+| `/admin/rosters` | `RostersPage` (extra) | Admins | Redirect to `/` |
+| `/rosters` | `InstructorRostersPage` (extra) | Instructors | Redirect to `/` |
+| `*` | `NotFoundPage` | Logged in | Redirect to `/login` |
+ 
+> The admin and instructor checks only hide pages. The backend checks the role on every request.
+ 
+## State management
+ 
+- **Global auth state** lives in a Context. `AuthProvider` in `src/context/AuthContext.jsx` holds `token` and `user`, saves them in localStorage, and provides `isLoggedIn`, `login`, `register`, and `logout`. Components read the session with `useAuth()`, so no auth data is passed as props.
+- **Session expiry:** an expired token is cleared before the first render. During use, `apiRequest` fires a `session-expired` event on a 401, and `AuthProvider` logs the user out.
+- **Local state** with `useState` covers forms, lists, loading, and errors. Lists are updated with new arrays (`[...prev, item]`, `.map`, `.filter`) and are never changed in place.
+- **Loading and error messages** appear on every page and form, and errors are shown with `role="alert"`.
+ 
+## Custom hooks
+ 
+| Hook | What it does |
+| :-- | :-- |
+| `useAuth()` | Returns the session and the login, register, and logout functions |
+| `useTheme()` | Returns `theme` and `toggleTheme`, sets `data-theme` on `<html>`, and saves the choice |
+| `useFetch(path)` | Loads data from one API path and returns `{ data, setData, loading, error }`. Ignores a response that arrives after the page changed. |
+ 
 ## Folder structure
-
+ 
 ```
 src/
-  main.jsx        renders App inside BrowserRouter
-  App.jsx         user state, logout, and route definitions
-  context/
-    AuthContext.jsx    AuthProvider and the useAuth hook
-  components/
-    NavBar.jsx
-    NewProjectForm.jsx
-    EditProjectModal.jsx
-    NewTaskForm.jsx
-    TaskItem.jsx
-    EditTaskModal.jsx
-  pages/
-    HomePage.jsx
-    AdminPage.jsx
-    RegisterPage.jsx
-    LoginPage.jsx
-    NotFoundPage.jsx
-    ProjectDetailsPage.jsx
-  utils/
-    api.js
-    constants.js
-    token.js
+  main.jsx            renders App inside StrictMode, BrowserRouter, and AuthProvider
+  App.jsx             the route definitions
+  index.css           theme tokens and shared classes
+  context/            AuthContext (AuthProvider and useAuth)
+  hooks/              useTheme, useFetch
+  utils/              apiRequest, isTokenExpired, constants, getPercent
+  pages/              one file per page
+  components/         layout, forms, modals, and task items
+  styles/             one CSS file per page or component
 ```
-
-#### [Style Guide](./CTS-Style-Guide.html)
+ 
+## Styling and responsive layout
+ 
+- Uses the Creative Tech Studio logo colors (orange, cyan, purple) and the Lexend font.
+- Colors, spacing, and sizes are CSS custom properties in `src/index.css`, with values for the light and dark themes.
+- An inline script in `index.html` sets the saved theme before the app loads, so a light theme does not flash dark on refresh.
+- The layout is mobile first. At 640px the header shows the full app name and project cards use two columns. At 1024px the sidebar becomes a fixed column and the task columns sit side by side.
+- Edit forms use native `<dialog>` modals.
+ 
+## Deployment
+ 
+The frontend is deployed on Render as a Static Site.
+ 
+- **Build command:** `npm install && npm run build`
+- **Publish directory:** `dist`
+- **Environment variable:** `VITE_API_URL` set to the backend URL. Vite bakes the variable in at build time, so set it before the build.
+- **Rewrite rule:** `/*` to `/index.html`, so React Router pages load when the browser is refreshed.

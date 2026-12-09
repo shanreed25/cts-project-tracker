@@ -1,11 +1,13 @@
 import { Routes, Route, Navigate } from "react-router";
+import AppLayout from "./components/AppLayout";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProjectDetailsPage from "./pages/ProjectDetailsPage";
-import AppLayout from "./components/AppLayout";
+import RostersPage from "./pages/RostersPage";
+import InstructorRostersPage from "./pages/InstructorRostersPage";
 import { useAuth } from "./context/AuthContext";
 
 function App() {
@@ -19,14 +21,35 @@ function App() {
             path="/"
             element={isLoggedIn ? <HomePage /> : <Navigate to="/login" />}
           />
+
           <Route
             path="/login"
             element={!isLoggedIn ? <LoginPage /> : <Navigate to="/" />}
           />
+
           <Route
             path="/register"
             element={!isLoggedIn ? <RegisterPage /> : <Navigate to="/" />}
           />
+
+          <Route
+            path="/rosters"
+            element={
+              user?.role === "instructor" ? (
+                <InstructorRostersPage />
+              ) : (
+                <Navigate to="/" />
+              )
+            }
+          />
+
+          <Route
+            path="/admin/rosters"
+            element={
+              user?.role === "admin" ? <RostersPage /> : <Navigate to="/" />
+            }
+          />
+
           <Route
             path="/admin"
             element={

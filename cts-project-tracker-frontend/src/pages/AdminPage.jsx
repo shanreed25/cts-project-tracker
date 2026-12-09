@@ -1,36 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { ROLES } from "../utils/constants.js";
 import { useAuth } from "../context/AuthContext";
+import useFetch from "../hooks/useFetch.js";
 import "../styles/AdminPage.css";
 
 function AdminPage() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: users,
+    setData: setUsers,
+    loading,
+    error,
+  } = useFetch("/api/users");
+
+  // error from role change request
   const [changeRoleError, setChangeRoleError] = useState("");
 
   const { user: currentUser, token } = useAuth();
-
-  useEffect(() => {
-    async function getUsers() {
-      try {
-        // GET /api/users is admin only and the backend needs the token
-        const data = await apiRequest("/api/users", { token });
-        setUsers(data);
-      } catch (err) {
-        /*
-          expired or missing token is 401
-          not an admin is 403
-        */
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getUsers();
-  }, [token]);
 
   async function handleRoleChange(userId, newRole) {
     setChangeRoleError("");
@@ -76,9 +62,8 @@ function AdminPage() {
         {ROLES.map((role) => (
           <div className={`stat-card stat-card-${role}`} key={role}>
             <p className="stat-card-label">
-              {roleCounts[role] > 1 ? `${role}s` : `${role}` }
-
-              </p>
+              {roleCounts[role] > 1 ? `${role}s` : `${role}`}
+            </p>
             <p className="stat-card-count">{roleCounts[role]}</p>
           </div>
         ))}

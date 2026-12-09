@@ -8,6 +8,11 @@
 - [App](https://cts-project-tracker-frontend.onrender.com/)
 - [API](https://cts-project-tracker-backend.onrender.com)
     - Render's free tier, sleeps after about 15 minutes without requests, so the first request takes a while
+    
+## Setup and API documentation
+
+- [Backend README](cts-project-tracker-backend/README.md): setup, environment variables, data models, and every API endpoint
+- [Frontend README](cts-project-tracker-frontend/README.md): setup and how the app is organized
 
 ## Screenshots
 
@@ -16,3 +21,4 @@
 | ![Dashboard in the dark theme](screenshots/dashboard-dark.png) | ![Dashboard in the light theme](screenshots/dashboard-light.png) |
 | ![Project details in the dark theme](screenshots/project-dark.png) | ![Project details in the light theme](screenshots/project-light.png) |
  
+

@@ -1,7 +1,7 @@
-import 'dotenv/config';
-import mongoose from 'mongoose';
-import connectToDB from '../config/connection.js';
-import User, { ROLES } from '../models/User.js';
+import "dotenv/config";
+import mongoose from "mongoose";
+import connectToDB from "../config/connection.js";
+import User, { ROLES } from "../models/User.js";
 
 // process.argv holds the command-line words
 // "npm run set-role -- test@example.com admin" gives
@@ -13,7 +13,9 @@ if email is missing or the role is not one of the
 allowed values stop before touching the database
 */
 if (!email || !ROLES.includes(role)) {
-  console.error(`Usage: npm run set-role -- someone@example.com <${ROLES.join('|')}>`);
+  console.error(
+    `Usage: npm run set-role -- someone@example.com <${ROLES.join("|")}>`,
+  );
   process.exit(1); // script failed
 }
 
@@ -23,7 +25,7 @@ await connectToDB();
 const user = await User.findOneAndUpdate(
   { email: email.toLowerCase().trim() },
   { role },
-  { returnDocument: 'after', runValidators: true }
+  { returnDocument: "after", runValidators: true },
 );
 
 // findOneAndUpdate returns null when no user matches the email

@@ -2,52 +2,61 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api.js";
 import { Link } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import useFetch from "../hooks/useFetch.js";
 import { getPercent } from "../utils/progress.js";
 import NewProjectForm from "../components/NewProjectForm";
 import "../styles/HomePage.css";
 
 function HomePage() {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: projects,
+    setData: setProjects,
+    loading,
+    error,
+  } = useFetch("/api/projects");
+
+  // { [projectId]: { done, total } }, added after the projects load
   const [taskCounts, setTaskCounts] = useState({});
 
   const { user, token } = useAuth();
 
+  /*
+    runs after the projects load and when they change
+    if it fails the cards just show "No tasks yet" with no bar
+  */
   useEffect(() => {
-    async function getProjects() {
+    // stale-response guard
+    let ignore = false;
+
+    async function getCounts() {
       try {
-        const data = await apiRequest("/api/projects", { token });
-        setProjects(data);
-        try {
-          const taskLists = await Promise.all(
-            data.map((project) =>
-              apiRequest(`/api/projects/${project._id}/tasks`, { token }),
-            ),
-          );
+        const taskLists = await Promise.all(
+          projects.map((project) =>
+            apiRequest(`/api/projects/${project._id}/tasks`, { token }),
+          ),
+        );
 
-          const counts = {};
-          data.forEach((project, i) => {
-            counts[project._id] = {
-              done: taskLists[i].filter((task) => task.status === "Done")
-                .length,
-              total: taskLists[i].length,
-            };
-          });
+        const counts = {};
+        projects.forEach((project, i) => {
 
-          setTaskCounts(counts);
-        } catch {
-          // cards wiil just show without progress bars
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
+          counts[project._id] = {
+            done: taskLists[i].filter((task) => task.status === "Done").length,
+            total: taskLists[i].length,
+          };
+        });
+
+        if (!ignore) setTaskCounts(counts);
+      } catch {
+        // cards will just show without progress bars
       }
     }
 
-    getProjects();
-  }, [token]);
+    getCounts();
+
+    return () => {
+      ignore = true;
+    };
+  }, [projects, token]);
 
   /*
     after the backend saves a project

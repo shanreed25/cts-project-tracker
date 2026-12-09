@@ -170,4 +170,31 @@ router.put(
   },
 );
 
+
+/*
+  GET /api/rosters/mine
+  instructor only route that returns the rosters
+  where the logged in user is the assigned instructor
+  using the pattern /mine instead of /:instructorId 
+  because there will be no id in the URL to tamper 
+  (just using a different pattern to learn the difference)
+*/
+router.get(
+  "/mine",
+  authMiddleware,
+  requireRole("instructor"),
+  async (req, res) => {
+
+    const rosters = await Roster.find({ instructor: req.user._id })
+      .sort({ name: 1 }) // A to Z
+      // only students are populated
+      .populate("students", "username email");
+
+    /* rosters should never be combined 
+       each roster stays a separate object
+    */
+    res.json(rosters);
+  },
+);
+
 export default router;

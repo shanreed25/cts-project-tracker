@@ -50,6 +50,7 @@
 @media (min-width: 1024px) {
   .task-board {
     grid-template-columns: repeat(3, 1fr);
+    align-items: start; 
     /*
       right now each column will be the same size
       add align-items: start;  if I want each 

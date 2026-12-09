@@ -26,4 +26,23 @@ router.post("/", authMiddleware, requireRole("admin"), async (req, res) => {
   res.status(201).json(roster);
 });
 
+/*
+  GET /api/rosters
+  admin only route that returns 
+  every roster for the rosters page
+*/
+router.get("/", authMiddleware, requireRole("admin"), async (req, res) => {
+  const rosters = await Roster.find()
+    .sort({ name: 1 }) // A to Z
+    /*
+      populate swaps each stored id for the user document,
+      and the second argument keeps only these fields
+      so no extra user data is sent
+    */
+    .populate("instructor", "username email")
+    .populate("students", "username email");
+
+  res.json(rosters);
+});
+
 export default router;

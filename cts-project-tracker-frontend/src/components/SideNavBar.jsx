@@ -33,10 +33,24 @@ export default function SideNavBar({ isOpen, onClose }) {
             <p className="side-nav-bar-label">ADMIN</p>
             <NavLink
               to="/admin"
+              /*
+               without "end" User Management
+               would stay highlighted on /admin/rosters to
+               because the path starts with /admin
+              */
+              end
               className="side-nav-bar-link"
               onClick={onClose}
             >
               User Management
+            </NavLink>
+
+            <NavLink
+              to="/admin/rosters"
+              className="side-nav-bar-link"
+              onClick={onClose}
+            >
+              Rosters
             </NavLink>
           </>
         )}

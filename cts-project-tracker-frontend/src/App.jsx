@@ -6,6 +6,7 @@ import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProjectDetailsPage from "./pages/ProjectDetailsPage";
 import AppLayout from "./components/AppLayout";
+import RostersPage from "./pages/RostersPage";
 import { useAuth } from "./context/AuthContext";
 
 function App() {
@@ -19,14 +20,24 @@ function App() {
             path="/"
             element={isLoggedIn ? <HomePage /> : <Navigate to="/login" />}
           />
+
           <Route
             path="/login"
             element={!isLoggedIn ? <LoginPage /> : <Navigate to="/" />}
           />
+
           <Route
             path="/register"
             element={!isLoggedIn ? <RegisterPage /> : <Navigate to="/" />}
           />
+
+          <Route
+            path="/admin/rosters"
+            element={
+              user?.role === "admin" ? <RostersPage /> : <Navigate to="/" />
+            }
+          />
+
           <Route
             path="/admin"
             element={

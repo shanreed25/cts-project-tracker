@@ -76,9 +76,8 @@ function AdminPage() {
         {ROLES.map((role) => (
           <div className={`stat-card stat-card-${role}`} key={role}>
             <p className="stat-card-label">
-              {roleCounts[role] > 1 ? `${role}s` : `${role}` }
-
-              </p>
+              {roleCounts[role] > 1 ? `${role}s` : `${role}`}
+            </p>
             <p className="stat-card-count">{roleCounts[role]}</p>
           </div>
         ))}

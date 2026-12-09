@@ -1,9 +1,10 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model } from "mongoose";
 
 const rosterSchema = new Schema({
-  name: {// the class name, shows on assigned projects
+  name: {
+    // the class name, shows on assigned projects
     type: String,
-    required: [true, 'Class name is required'],
+    required: [true, "Class name is required"],
     unique: true,
     trim: true,
   },
@@ -14,7 +15,7 @@ const rosterSchema = new Schema({
   */
   instructor: {
     type: Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
   },
 
   /*
@@ -25,11 +26,11 @@ const rosterSchema = new Schema({
   students: [
     {
       type: Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
     },
   ],
 });
 
-const Roster = model('Roster', rosterSchema);
+const Roster = model("Roster", rosterSchema);
 
 export default Roster;

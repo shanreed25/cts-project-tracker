@@ -12,7 +12,7 @@ router.use(authMiddleware);
 router.get("/", async (req, res) => {
   /*
     templates and assigned copies get their own routes
-*/
+  */
   const projects = await Project.find({ user: req.user._id, type: "personal" });
   res.json(projects);
 });

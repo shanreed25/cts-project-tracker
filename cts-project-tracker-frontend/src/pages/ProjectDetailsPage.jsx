@@ -9,7 +9,6 @@ import { getPercent } from "../utils/progress.js";
 import { STATUSES, STATUS_KEYS } from "../utils/constants.js";
 import "../styles/ProjectDetailsPage.css";
 
-
 function ProjectDetailsPage() {
   /*
   useParams reads the :id part of the URL /projects/:id
@@ -113,8 +112,13 @@ function ProjectDetailsPage() {
           this will leave the project details page a go to home page
           replace: true used so the Back button will not allow you
           try to return to a deleted project details page
+
+          project.type is still readable here, the state is not 
+          cleared until the page leaves
       */
-      navigate("/", { replace: true });
+      navigate(project.type === "template" ? "/templates" : "/", {
+        replace: true,
+      });
     } catch (err) {
       setDeleteError(err.message);
 
@@ -137,44 +141,64 @@ function ProjectDetailsPage() {
     );
   }
 
+  /* 
+    templates are masters for students' copies, 
+    so progress means nothing on them
+  */
+  const isTemplate = project.type === "template";
+
+  /* 
+     a template goes back to the Templates page, 
+     a personal project to the dashboard
+  */
+  const backPath = isTemplate ? "/templates" : "/";
+
   const doneTasksCount = tasks.filter((task) => task.status === "Done").length;
 
   const percent = getPercent(doneTasksCount, tasks.length);
 
   return (
     <>
-      <Link className="details-back-link" to="/">
-        Back to dashboard
+      <Link className="details-back-link" to={backPath}>
+        {isTemplate ? "Back to templates" : "Back to dashboard"}
       </Link>
 
       {/* ================================ Project Info ================================= */}
       <h1 className="details-title">{project.name}</h1>
       <p className="details-description">{project.description}</p>
-      {tasks.length > 0 && (
-        <p className="details-progress-count">{percent}% Completed</p>
-      )}
-      {/* progress bar track is the grey bar */}
-      <div
-        className="progress-track"
-        role="progressbar"
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label="Tasks done"
-      >
-        {/* 
+
+      {isTemplate ? (
+        // a short label instead of the progress bar
+        <p className="details-progress-count">Template</p>
+      ) : (
+        <>
+          {tasks.length > 0 && (
+            <p className="details-progress-count">{percent}% Completed</p>
+          )}
+          {/* progress bar track is the grey bar */}
+          <div
+            className="progress-track"
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Tasks done"
+          >
+            {/* 
             sits inside the progess bar
             the width changes with the data 
             so using inline style to keep it current
             
         */}
-        <div className="progress-fill" style={{ width: `${percent}%` }} />
-      </div>
-      <p className="details-progress-count">
-        {tasks.length === 0
-          ? "No tasks yet"
-          : `${doneTasksCount} of ${tasks.length} tasks done`}
-      </p>
+            <div className="progress-fill" style={{ width: `${percent}%` }} />
+          </div>
+          <p className="details-progress-count">
+            {tasks.length === 0
+              ? "No tasks yet"
+              : `${doneTasksCount} of ${tasks.length} tasks done`}
+          </p>
+        </>
+      )}
 
       <div className="details-actions">
         <button
@@ -183,7 +207,7 @@ function ProjectDetailsPage() {
           onClick={() => setIsEditing(true)}
           disabled={deleting}
         >
-          Edit project
+          {isTemplate ? "Edit template" : "Edit project"}
         </button>
 
         <button
@@ -192,7 +216,11 @@ function ProjectDetailsPage() {
           onClick={handleDeleteProject}
           disabled={deleting}
         >
-          {deleting ? "Deleting..." : "Delete project"}
+          {deleting
+            ? "Deleting..."
+            : isTemplate
+              ? "Delete template"
+              : "Delete project"}
         </button>
       </div>
 
@@ -215,42 +243,61 @@ function ProjectDetailsPage() {
 
       <h2 className="details-tasks-heading">Tasks</h2>
 
-      <div className="task-board">
-        {/* returns one column for each status */}
-        {STATUSES.map((status) => {
-          // to calculat on each render
-          const columnTasks = tasks.filter((task) => task.status === status);
-          /*
+      {isTemplate ? (
+        // one plain list of starter tasks, no status columns
+        tasks.length === 0 ? (
+          <p className="state-message">No starter tasks yet</p>
+        ) : (
+          <ul className="task-column-list">
+            {tasks.map((task) => (
+              <TaskItem
+                key={task._id}
+                task={task}
+                showStatus={false} // templates have no status
+                onTaskUpdated={handleTaskUpdated}
+                onTaskDeleted={handleTaskDeleted}
+              />
+            ))}
+          </ul>
+        )
+      ) : (
+        <div className="task-board">
+          {/* returns one column for each status */}
+          {STATUSES.map((status) => {
+            // to calculat on each render
+            const columnTasks = tasks.filter((task) => task.status === status);
+            /*
             when an arrow function has curly braces
             it needs a return statement to give back a value
           */
-          return (
-            <section
-              key={status}
-              className={`task-column task-column-${STATUS_KEYS[status]}`}
-            >
-              <h3 className="task-column-heading">
-                {status} ({columnTasks.length})
-              </h3>
+            return (
+              <section
+                key={status}
+                className={`task-column task-column-${STATUS_KEYS[status]}`}
+              >
+                <h3 className="task-column-heading">
+                  {status} ({columnTasks.length})
+                </h3>
 
-              {columnTasks.length === 0 ? (
-                <p className="state-message">No tasks</p>
-              ) : (
-                <ul className="task-column-list">
-                  {columnTasks.map((task) => (
-                    <TaskItem
-                      key={task._id}
-                      task={task}
-                      onTaskUpdated={handleTaskUpdated}
-                      onTaskDeleted={handleTaskDeleted}
-                    />
-                  ))}
-                </ul>
-              )}
-            </section>
-          );
-        })}
-      </div>
+                {columnTasks.length === 0 ? (
+                  <p className="state-message">No tasks</p>
+                ) : (
+                  <ul className="task-column-list">
+                    {columnTasks.map((task) => (
+                      <TaskItem
+                        key={task._id}
+                        task={task}
+                        onTaskUpdated={handleTaskUpdated}
+                        onTaskDeleted={handleTaskDeleted}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

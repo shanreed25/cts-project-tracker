@@ -2,6 +2,7 @@ import { useAuth } from "../context/AuthContext";
 import useFetch from "../hooks/useFetch.js";
 import NewTemplateForm from "../components/NewTemplateForm";
 import "../styles/HomePage.css"; // reuses home-title, home-heading, project-grid, project-card
+import { Link } from "react-router";
 
 function TemplatesPage() {
   const { user } = useAuth();
@@ -58,14 +59,18 @@ function TemplatesPage() {
         <ul className="project-grid">
           {templates.map((template) => (
             <li className="project-card" key={template._id}>
-              <h3 className="project-card-name">{template.name}</h3>
+
+              {/* a template opens the same details page as a personal project */}
+              <h3 className="project-card-name">
+                <Link to={`/projects/${template._id}`}>{template.name}</Link>
+              </h3>
 
               <p className="project-card-description">{template.description}</p>
 
               {/* only admins see other people's templates, so only they need the creator */}
               {user.role === "admin" && (
                 <p className="details-progress-count">
-                    {/* 
+                  {/* 
                         covers a creator whose account was deleted. 
                         In that case populate returns null for user 
                     */}

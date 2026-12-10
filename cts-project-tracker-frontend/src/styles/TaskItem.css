@@ -45,3 +45,9 @@
   flex: 1 1 130px;
   width: auto;
 }
+
+/* template starter tasks */
+.task-card-template {
+  /* --card-bg: var(--progress-bg); */
+  --card-border: var(--color-cyan);
+}

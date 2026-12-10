@@ -4,7 +4,7 @@ import { STATUSES } from "../utils/constants.js";
 import { useAuth } from "../context/AuthContext";
 import "../styles/Modal.css";
 
-function EditTaskModal({ task, onClose, onSaved }) {
+function EditTaskModal({ task, onClose, onSaved, showStatus = true }) {
   const { token } = useAuth();
   /*
     useRef gives direct access to the <dialog> element in the page,
@@ -84,21 +84,26 @@ function EditTaskModal({ task, onClose, onSaved }) {
           required
         />
 
-        <label className="form-label" htmlFor={`edit-status-${task._id}`}>
-          Status
-        </label>
-        <select
-          className="form-input"
-          id={`edit-status-${task._id}`}
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          {STATUSES.map((statusOption) => (
-            <option key={statusOption} value={statusOption}>
-              {statusOption}
-            </option>
-          ))}
-        </select>
+                {/* templates pass showStatus={false}, every other task keeps the dropdown */}
+        {showStatus && (
+          <>
+            <label className="form-label" htmlFor={`edit-status-${task._id}`}>
+              Status
+            </label>
+            <select
+              className="form-input"
+              id={`edit-status-${task._id}`}
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              {STATUSES.map((statusOption) => (
+                <option key={statusOption} value={statusOption}>
+                  {statusOption}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
 
         {error && (
           <div className="state-error" role="alert">

@@ -69,7 +69,7 @@ function NewTemplateForm({ onTemplateCreated }) {
         />
       </div>
 
-            {error && (
+      {error && (
         <div className="state-error" role="alert">
           {/*
             a validation error has a list of field messages,

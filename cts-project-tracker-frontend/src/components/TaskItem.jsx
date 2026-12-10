@@ -5,7 +5,7 @@ import EditTaskModal from "./EditTaskModal";
 import { useAuth } from "../context/AuthContext";
 import "../styles/TaskItem.css";
 
-function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
+function TaskItem({ task, onTaskUpdated, onTaskDeleted, showStatus = true }) {
   const { token } = useAuth();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -59,28 +59,40 @@ function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
     }
   }
 
+  /*
+    picks the card color class from TaskItem.css
+    a template task has no real status (it is always To Do),
+    so template cards use the In Progress color instead
+    any other task is colored by its status
+  */
+  const colorKey = showStatus ? STATUS_KEYS[task.status] : "template";
+
   return (
-    <li className={`task-card task-card-${STATUS_KEYS[task.status]}`}>
+    <li className={`task-card task-card-${colorKey}`}>
       <h4 className="task-card-title">{task.title}</h4>
       <p className="task-card-description">{task.description}</p>
 
       <div className="task-card-actions">
-        <label className="sr-only" htmlFor={`status-${task._id}`}>
-          Status
-        </label>
-        <select
-          className="form-input task-card-select"
-          id={`status-${task._id}`}
-          value={task.status}
-          onChange={handleStatusChange}
-          disabled={busy}
-        >
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
+        {showStatus && (
+          <>
+            <label className="sr-only" htmlFor={`status-${task._id}`}>
+              Status
+            </label>
+            <select
+              className="form-input task-card-select"
+              id={`status-${task._id}`}
+              value={task.status}
+              onChange={handleStatusChange}
+              disabled={busy}
+            >
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
 
         <button
           className="btn-text"
@@ -110,6 +122,7 @@ function TaskItem({ task, onTaskUpdated, onTaskDeleted }) {
       {isEditing && (
         <EditTaskModal
           task={task}
+          showStatus={showStatus}
           onClose={() => setIsEditing(false)}
           onSaved={handleSaved}
         />

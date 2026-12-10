@@ -52,7 +52,8 @@ function EditProjectModal({ project, onClose, onSaved }) {
     >
       <form className="modal-form" onSubmit={handleSubmit}>
         <h2 className="modal-title" id={`edit-project-heading-${project._id}`}>
-          Edit project
+          {/* the same modal edits personal projects and templates */}
+          {project.type === "template" ? "Edit template" : "Edit project"}
         </h2>
 
         <label

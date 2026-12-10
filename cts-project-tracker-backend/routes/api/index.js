@@ -3,6 +3,7 @@ import userRoutes from "./userRoutes.js";
 import projectRoutes from "./projectRoutes.js";
 import taskRoutes from "./taskRoutes.js";
 import rosterRoutes from "./rosterRoutes.js";
+import templateRoutes from "./templateRoutes.js";
 
 const router = Router();
 
@@ -15,6 +16,8 @@ router.use("/projects", projectRoutes);
 // /api/rosters
 router.use('/rosters', rosterRoutes);
 
+// /api/templates
+router.use("/templates", templateRoutes);
 
 // /api
 /* 

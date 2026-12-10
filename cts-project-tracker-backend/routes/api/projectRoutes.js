@@ -8,9 +8,12 @@ const router = express.Router();
 // all routes in this file needs a logged in user
 router.use(authMiddleware);
 
-// GET /api/projects, will return only the logged in user's projects
+// GET /api/projects, will return only the logged in user's personal projects
 router.get("/", async (req, res) => {
-  const projects = await Project.find({ user: req.user._id });
+  /*
+    templates and assigned copies get their own routes
+*/
+const projects = await Project.find({ user: req.user._id, type: "personal" });
   res.json(projects);
 });
 

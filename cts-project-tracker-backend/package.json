@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "set-role": "node scripts/setRole.js"
+    "set-role": "node scripts/setRole.js",
+    "backfill-project-type": "node scripts/backfillProjectType.js"
   },
   "keywords": [],
   "type": "module",

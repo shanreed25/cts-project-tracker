@@ -8,7 +8,7 @@ import "../styles/NewProjectForm.css"; // reuses the new project form's layout c
   shown on a template's details page
   picks one roster and copies the template to every student in it
 */
-function AssignTemplateForm({ templateId }) {
+function AssignTemplateForm({ templateId, onAssigned }) {
   const { user, token } = useAuth();
 
   /*
@@ -47,6 +47,10 @@ function AssignTemplateForm({ templateId }) {
         message += ` ${skippedCount} already had it.`;
       }
       setResult(message);
+
+      // tells the page to reload the progress table
+      // ?. so the form still works if a page does not pass onAssigned
+      onAssigned?.();
     } catch (err) {
       setError(err.message);
     } finally {

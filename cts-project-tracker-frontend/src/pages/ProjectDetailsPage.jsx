@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import { getPercent } from "../utils/progress.js";
 import { STATUSES, STATUS_KEYS } from "../utils/constants.js";
 import AssignTemplateForm from "../components/AssignTemplateForm";
+import AssignmentProgress from "../components/AssignmentProgress";
 import "../styles/ProjectDetailsPage.css";
 
 function ProjectDetailsPage() {
@@ -24,6 +25,9 @@ function ProjectDetailsPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+
+  // bumped after each assign; a new key makes React remount the table, which refetches
+  const [progressKey, setProgressKey] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -274,7 +278,15 @@ function ProjectDetailsPage() {
 
       {/* ================================ Task Form and List ================================= */}
       {/* only a template can be assigned; personal projects never show this */}
-      {isTemplate && <AssignTemplateForm templateId={project._id} />}
+      {isTemplate && (
+        <>
+          <AssignTemplateForm
+            templateId={project._id}
+            onAssigned={() => setProgressKey((k) => k + 1)}
+          />
+          <AssignmentProgress key={progressKey} templateId={project._id} />
+        </>
+      )}
 
       {/* a copy's tasks come from the template, so a student cannot add any */}
       {!isStudentCopy && (

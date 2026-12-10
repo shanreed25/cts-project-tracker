@@ -1,0 +1,15 @@
+/* space above the section, so it does not touch the assign form */
+.assignment-progress {
+  margin-top: 2rem;
+}
+
+/* a progress bar in a narrow cell can shrink to nothing, so give it a minimum width */
+.assignment-progress-track {
+  min-width: 8rem;
+}
+
+.assignment-progress-count {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}

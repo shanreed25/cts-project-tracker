@@ -181,4 +181,95 @@ router.post("/:id/assign", async (req, res) => {
   });
 });
 
+/*
+  GET /api/templates/:id/assignments
+  one row per assigned copy of this template:
+  the student, the roster (class), and how many of the copy's tasks are done
+*/
+router.get("/:id/assignments", async (req, res) => {
+  // an invalid id throws a CastError, which errorHandler turns into a 400
+  const template = await Project.findById(req.params.id);
+
+  // same rule as assign: only a real template counts
+  if (!template || template.type !== "template") {
+    return res.status(404).json({ message: "Template not found" });
+  }
+
+  // the creator or any admin, the same people who can assign it
+  if (!canManageProject(template, req.user)) {
+    return res
+      .status(403)
+      .json({ message: "You do not have permission to view this template" });
+  }
+
+  /*
+    every copy made from this template, from every roster.
+    plain equality, so no mongoose.trusted needed here.
+    populate swaps the ids for the student's name and the class name
+  */
+  const copies = await Project.find({ type: "assigned", template: template._id })
+    .populate("assignedTo", "username email")
+    .populate("roster", "name");
+
+  const copyIds = copies.map((copy) => copy._id);
+
+  /*
+    all tasks of all copies in ONE request, instead of one request per copy.
+    the second argument "project status" loads only those two fields.
+    $in needs mongoose.trusted because sanitizeFilter is on
+    (the ids come from the database, not from the request, so this is safe)
+  */
+  const tasks = await Task.find(
+    { project: mongoose.trusted({ $in: copyIds }) },
+    "project status",
+  );
+
+  /*
+    counts the tasks per copy, for example:
+    { "665a...": { total: 5, done: 2 } }
+    the key is the copy id as a string
+  */
+  const counts = {};
+  for (const task of tasks) {
+    const key = task.project.toString();
+
+    if (!counts[key]) {
+      counts[key] = { total: 0, done: 0 };
+    }
+
+    counts[key].total += 1;
+
+    if (task.status === "Done") {
+      counts[key].done += 1;
+    }
+  }
+
+  // one plain object per copy, holding only what the table needs
+  const rows = copies.map((copy) => {
+    const count = counts[copy._id.toString()];
+
+    return {
+      _id: copy._id, // the copy's id, used as the React key (and by Unassign later)
+      student: copy.assignedTo, // null if the user was deleted
+      roster: copy.roster, // null if the roster was deleted
+      totalTasks: count?.total ?? 0, // a copy with no tasks has no entry in counts
+      doneTasks: count?.done ?? 0,
+    };
+  });
+
+  /*
+    sort by class name, then by username inside each class.
+    .sort() on the query cannot sort by populated fields, so it happens here.
+    ?? "" keeps localeCompare from crashing on a deleted roster or student.
+    || means: if the class names are equal (0), compare usernames instead
+  */
+  rows.sort(
+    (a, b) =>
+      (a.roster?.name ?? "").localeCompare(b.roster?.name ?? "") ||
+      (a.student?.username ?? "").localeCompare(b.student?.username ?? ""),
+  );
+
+  res.json(rows);
+});
+
 export default router;

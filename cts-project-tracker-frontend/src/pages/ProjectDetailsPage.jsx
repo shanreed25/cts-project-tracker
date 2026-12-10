@@ -76,6 +76,13 @@ function ProjectDetailsPage() {
   // create task, and new array with the new task last
   function handleTaskCreated(task) {
     setTasks((prev) => [...prev, task]);
+
+    /*
+      on a template, the backend also added the task to every copy,
+      so the progress table reloads to show the new totals
+      (on other projects the table is not shown, so this changes nothing)
+    */
+    setProgressKey((k) => k + 1);
   }
 
   // creates a new array with only the matching task replaced

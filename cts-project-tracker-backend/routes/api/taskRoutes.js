@@ -59,6 +59,34 @@ router.post("/projects/:projectId/tasks", async (req, res) => {
     project: project._id,
   });
 
+  /*
+    a new task on a template is also added to every student's copy of it,
+    so students who were assigned the template earlier get the new task too
+  */
+  if (project.type === "template") {
+    // every copy made from this template (plain equality, no mongoose.trusted needed)
+    const copies = await Project.find({
+      type: "assigned",
+      template: project._id,
+    });
+
+    /*
+      one new task per copy, saved in one request.
+      status is left out, so the student's task starts as "To Do"
+      (whatever status the template task has does not matter to the student).
+      sourceTask links it to the template task, so later edits can find it.
+      an empty array (no copies yet) just saves nothing
+    */
+    await Task.insertMany(
+      copies.map((copy) => ({
+        title: task.title,
+        description: task.description,
+        project: copy._id,
+        sourceTask: task._id,
+      })),
+    );
+  }
+
   res.status(201).json(task);
 });
 

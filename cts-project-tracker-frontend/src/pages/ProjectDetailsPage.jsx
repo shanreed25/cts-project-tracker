@@ -94,8 +94,18 @@ function ProjectDetailsPage() {
   }
 
   async function handleDeleteProject() {
+    /*
+      deleting a template also deletes every student's copy,
+      so the warning says so; a personal project keeps the short message
+      (project.type is read here because isTemplate is calculated further down)
+    */
+    const confirmMessage =
+      project.type === "template"
+        ? `Delete the template "${project.name}" and all of its tasks?\n\nEvery student's copy of it will be deleted too, and their progress will be lost.`
+        : `Delete "${project.name}" and all of its tasks?`;
+
     // stop if the user clicks Cancel
-    if (!window.confirm(`Delete "${project.name}" and all of its tasks?`)) {
+    if (!window.confirm(confirmMessage)) {
       return;
     }
 

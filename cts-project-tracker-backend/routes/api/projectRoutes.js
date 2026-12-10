@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import Project from "../../models/Project.js";
 import Task from "../../models/Task.js";
 import { authMiddleware, requireRole } from "../../utils/auth.js";
@@ -122,14 +123,50 @@ router.delete("/:id", async (req, res) => {
   }
 
   /*
+    a template's copies are deleted with it, so no student is left
+    with a copy of a template that no longer exists.
+    personal projects and copies skip this block
+  */
+  let copiesDeleted = 0;
+
+  if (project.type === "template") {
+    // every copy made from this template, in any roster (plain equality, no trusted needed)
+    const copies = await Project.find({
+      type: "assigned",
+      template: project._id,
+    });
+
+    // just the ids, for the two deletes below
+    const copyIds = copies.map((copy) => copy._id);
+
+    /*
+      the copies' tasks first, so no task is left pointing at a deleted copy.
+      $in is an operator and sanitizeFilter is on, so it needs mongoose.trusted.
+      it is safe here because copyIds came from the database, not the request
+    */
+    await Task.deleteMany({ project: mongoose.trusted({ $in: copyIds }) });
+
+    // then the copies themselves
+    const result = await Project.deleteMany({
+      _id: mongoose.trusted({ $in: copyIds }),
+    });
+
+    // deletedCount is how many copies were removed
+    copiesDeleted = result.deletedCount;
+  }
+
+  /*
     without this tasks are left pointing at a project that no longer exists
-    this will delete every task that belongs to this project 
+    this will delete every task that belongs to this project
+    (the template itself is deleted last, so if anything above fails,
+    deleting it again finds and removes whatever copies are left)
   */
   await Task.deleteMany({ project: project._id });
 
   await project.deleteOne();
 
-  res.json({ message: "Project deleted" });
+  // copiesDeleted is 0 for a personal project or a template that was never assigned
+  res.json({ message: "Project deleted", copiesDeleted });
 });
 
 export default router;

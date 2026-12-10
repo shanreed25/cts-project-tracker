@@ -37,6 +37,15 @@ const taskSchema = new Schema({
     ref: "Project", //reference to a Project which has the user ref
     required: true,
   },
+    /*
+    only set on tasks in an assigned copy:
+    the template task it was copied from,
+    so a later edit to the template task can find its copies
+  */
+  sourceTask: {
+    type: Schema.Types.ObjectId,
+    ref: "Task",
+  },
 });
 
 const Task = model("Task", taskSchema);

@@ -30,6 +30,28 @@ const projectSchema = new Schema({
     },
     default: "personal", // new projects from POST /api/projects get this automatically
   },
+    /*
+    the next three are only set on assigned copies (type: "assigned"),
+    personal projects and templates leave them empty
+  */
+
+  // the template this copy was made from
+  template: {
+    type: Schema.Types.ObjectId,
+    ref: "Project",
+  },
+
+  // the student who works on this copy
+  assignedTo: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+  },
+
+  // the roster (class) it was assigned through, so the class name can show on the copy
+  roster: {
+    type: Schema.Types.ObjectId,
+    ref: "Roster",
+  },
 });
 
 const Project = model("Project", projectSchema);

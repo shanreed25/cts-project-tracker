@@ -1,4 +1,9 @@
 import { Router } from "express";
+import mongoose from "mongoose";
+import Task from "../../models/Task.js";
+import Roster from "../../models/Roster.js";
+import User from "../../models/User.js";
+import { canManageProject } from "../../utils/permissions.js";
 import Project from "../../models/Project.js";
 import { authMiddleware, requireRole } from "../../utils/auth.js";
 
@@ -56,6 +61,124 @@ router.get("/", async (req, res) => {
     .populate("user", "username email");
 
   res.json(templates);
+});
+
+/*
+  POST /api/templates/:id/assign
+  body: { rosterId }
+  makes one copy of the template and its tasks for every student in the roster.
+  students who already have a copy of this template from this roster are skipped
+*/
+router.post("/:id/assign", async (req, res) => {
+  const { rosterId } = req.body;
+
+  if (typeof rosterId !== "string") {
+    return res.status(400).json({ message: "rosterId must be an id" });
+  }
+
+  // an invalid id throws a CastError, which errorHandler turns into a 400
+  const template = await Project.findById(req.params.id);
+
+  // a personal project or a copy is not a template, so it is treated as not found
+  if (!template || template.type !== "template") {
+    return res.status(404).json({ message: "Template not found" });
+  }
+
+  // instructors can assign only their own templates, admins any template
+  if (!canManageProject(template, req.user)) {
+    return res
+      .status(403)
+      .json({ message: "You do not have permission to assign this template" });
+  }
+
+  const roster = await Roster.findById(rosterId);
+
+  if (!roster) {
+    return res.status(404).json({ message: "Roster not found" });
+  }
+
+  /*
+    an instructor can assign only through a roster they are the instructor of.
+    roster.instructor can be empty, so ?. avoids calling toString on null
+  */
+  if (
+    req.user.role === "instructor" &&
+    roster.instructor?.toString() !== req.user._id
+  ) {
+    return res
+      .status(403)
+      .json({ message: "You can only assign to your own rosters" });
+  }
+
+  /*
+    load the roster's users who are still students
+    (a student promoted to instructor stays in roster.students until an admin edits it).
+    $in needs mongoose.trusted because sanitizeFilter is on
+  */
+  const students = await User.find({
+    _id: mongoose.trusted({ $in: roster.students }),
+    role: "student",
+  });
+
+  if (students.length === 0) {
+    return res.status(400).json({ message: "This roster has no students" });
+  }
+
+  // copies of this template already made through this roster (plain equality, no trusted needed)
+  const existingCopies = await Project.find({
+    type: "assigned",
+    template: template._id,
+    roster: roster._id,
+  });
+
+  // a Set of student ids that already have a copy, as strings so .has() can compare them
+  const alreadyAssigned = new Set(
+    existingCopies.map((copy) => copy.assignedTo.toString()),
+  );
+
+  // only the students without a copy
+  const newStudents = students.filter(
+    (student) => !alreadyAssigned.has(student._id.toString()),
+  );
+
+  // the starter tasks to copy, loaded once and reused for every student
+  const templateTasks = await Task.find({ project: template._id });
+
+  /*
+    for...of with await makes the copies one student at a time.
+    each copy is a new Project, then its tasks are made with insertMany
+  */
+  for (const student of newStudents) {
+    const copy = await Project.create({
+      name: template.name,
+      description: template.description,
+      user: template.user, // the template's creator, so the creator can manage the copy later
+      type: "assigned",
+      template: template._id,
+      assignedTo: student._id,
+      roster: roster._id,
+    });
+
+    /*
+      insertMany saves many tasks in one request.
+      status is left out, so every copied task starts as "To Do".
+      an empty array (a template with no tasks) just saves nothing
+    */
+    await Task.insertMany(
+      templateTasks.map((task) => ({
+        title: task.title,
+        description: task.description,
+        project: copy._id,
+        sourceTask: task._id,
+      })),
+    );
+  }
+
+  // the page shows these two numbers in its success message
+  res.status(201).json({
+    assignedCount: newStudents.length,
+    skippedCount: students.length - newStudents.length,
+  });
 });
 
 export default router;

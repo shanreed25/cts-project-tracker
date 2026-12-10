@@ -1,23 +1,71 @@
+import { useState } from "react";
 import useFetch from "../hooks/useFetch.js";
+import { apiRequest } from "../utils/api.js";
+import { useAuth } from "../context/AuthContext";
 import { getPercent } from "../utils/progress.js";
 import "../styles/AdminPage.css"; // reuses table-box and admin-table, like RostersPage
 import "../styles/AssignmentProgress.css";
 
 /*
   shown on a template's details page, below the assign form.
-  one row per student copy: class, student, and a progress bar
+  one row per student copy: class, student, a progress bar, and Unassign
 */
 function AssignmentProgress({ templateId }) {
+  const { token } = useAuth();
+
   // rows comes back as an array, so the default [] is right
   const {
     data: rows,
+    setData: setRows,
     loading,
     error,
   } = useFetch(`/api/templates/${templateId}/assignments`);
 
+  // the copy whose Unassign button is busy, so only that button is disabled
+  const [removingId, setRemovingId] = useState(null);
+
+  // unassign errors get their own state, so they do not hide the whole table
+  const [removeError, setRemoveError] = useState("");
+
+  async function handleUnassign(row) {
+    const name = row.student?.username ?? "this student";
+
+    // stop if the user clicks Cancel
+    if (
+      !window.confirm(
+        `Unassign ${name}?\n\nTheir copy of this project and all of their progress will be deleted.`,
+      )
+    ) {
+      return;
+    }
+
+    setRemoveError("");
+    setRemovingId(row._id);
+
+    try {
+      await apiRequest(`/api/templates/${templateId}/assignments/${row._id}`, {
+        method: "DELETE",
+        token,
+      });
+
+      // a new array without the removed copy
+      setRows((prev) => prev.filter((r) => r._id !== row._id));
+    } catch (err) {
+      setRemoveError(err.message);
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
   return (
     <section className="assignment-progress">
       <h2 className="details-tasks-heading">Student progress</h2>
+
+      {removeError && (
+        <p className="state-error" role="alert">
+          {removeError}
+        </p>
+      )}
 
       {loading ? (
         <p className="state-message">Loading progress...</p>
@@ -37,6 +85,7 @@ function AssignmentProgress({ templateId }) {
                 <th>Class</th>
                 <th>Student</th>
                 <th>Progress</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -72,6 +121,16 @@ function AssignmentProgress({ templateId }) {
                           ? "No tasks"
                           : `${row.doneTasks} of ${row.totalTasks} done`}
                       </span>
+                    </td>
+                    <td>
+                      <button
+                        className="btn-text btn-text-danger"
+                        type="button"
+                        onClick={() => handleUnassign(row)}
+                        disabled={removingId === row._id}
+                      >
+                        {removingId === row._id ? "Removing..." : "Unassign"}
+                      </button>
                     </td>
                   </tr>
                 );

@@ -272,4 +272,47 @@ router.get("/:id/assignments", async (req, res) => {
   res.json(rows);
 });
 
+/*
+  DELETE /api/templates/:id/assignments/:projectId
+  unassigns one student: deletes their copy of the template and its tasks.
+  :id is the template, :projectId is the student's copy
+*/
+router.delete("/:id/assignments/:projectId", async (req, res) => {
+  // an invalid id throws a CastError, which errorHandler turns into a 400
+  const template = await Project.findById(req.params.id);
+
+  if (!template || template.type !== "template") {
+    return res.status(404).json({ message: "Template not found" });
+  }
+
+  // the creator or any admin, the same people who can assign it
+  if (!canManageProject(template, req.user)) {
+    return res
+      .status(403)
+      .json({ message: "You do not have permission to unassign this template" });
+  }
+
+  const copy = await Project.findById(req.params.projectId);
+
+  /*
+    the project must be a copy made from THIS template.
+    without the template check, someone could put their own template id in the URL
+    and delete a copy of another instructor's template.
+    copy.template is an ObjectId, so compare as strings
+  */
+  if (
+    !copy ||
+    copy.type !== "assigned" ||
+    copy.template?.toString() !== template._id.toString()
+  ) {
+    return res.status(404).json({ message: "Assignment not found" });
+  }
+
+  // tasks first, then the copy, so a failure never leaves tasks without a project
+  await Task.deleteMany({ project: copy._id });
+  await copy.deleteOne();
+
+  res.json({ message: "Assignment removed" });
+});
+
 export default router;

@@ -2,6 +2,7 @@ import express from "express";
 import Project from "../../models/Project.js";
 import Task from "../../models/Task.js";
 import { authMiddleware } from "../../utils/auth.js";
+import { canManageProject } from "../../utils/permissions.js";
 
 const router = express.Router();
 
@@ -26,7 +27,8 @@ router.get("/:id", async (req, res) => {
     return;
   }
 
-  if (project.user.toString() !== req.user._id) {
+    // owner only for personal projects, creator or admin for templates
+  if (!canManageProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });
@@ -56,7 +58,8 @@ router.put("/:id", async (req, res) => {
     return;
   }
 
-  if (project.user.toString() !== req.user._id) {
+    // owner only for personal projects, creator or admin for templates
+  if (!canManageProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });
@@ -82,7 +85,8 @@ router.delete("/:id", async (req, res) => {
     return;
   }
 
-  if (project.user.toString() !== req.user._id) {
+    // owner only for personal projects, creator or admin for templates
+  if (!canManageProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });

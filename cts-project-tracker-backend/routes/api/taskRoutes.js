@@ -2,6 +2,7 @@ import express from "express";
 import Task from "../../models/Task.js";
 import Project from "../../models/Project.js";
 import { authMiddleware } from "../../utils/auth.js";
+import { canManageProject } from "../../utils/permissions.js";
 
 const router = express.Router();
 
@@ -17,7 +18,8 @@ router.get("/projects/:projectId/tasks", async (req, res) => {
     return;
   }
 
-  if (project.user.toString() !== req.user._id) {
+  // owner only for personal projects, creator or admin for templates
+  if (!canManageProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });
@@ -37,7 +39,8 @@ router.post("/projects/:projectId/tasks", async (req, res) => {
     return;
   }
 
-  if (project.user.toString() !== req.user._id) {
+  // owner only for personal projects, creator or admin for templates
+  if (!canManageProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });
@@ -71,7 +74,8 @@ router.put("/tasks/:taskId", async (req, res) => {
     return;
   }
 
-  if (project.user.toString() !== req.user._id) {
+  // owner only for personal projects, creator or admin for templates
+  if (!canManageProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });
@@ -105,7 +109,8 @@ router.delete("/tasks/:taskId", async (req, res) => {
     return;
   }
 
-  if (project.user.toString() !== req.user._id) {
+  // owner only for personal projects, creator or admin for templates
+  if (!canManageProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });

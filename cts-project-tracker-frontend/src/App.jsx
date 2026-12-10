@@ -8,6 +8,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import ProjectDetailsPage from "./pages/ProjectDetailsPage";
 import RostersPage from "./pages/RostersPage";
 import InstructorRostersPage from "./pages/InstructorRostersPage";
+import TemplatesPage from "./pages/TemplatesPage";
 import { useAuth } from "./context/AuthContext";
 
 function App() {
@@ -30,6 +31,18 @@ function App() {
           <Route
             path="/register"
             element={!isLoggedIn ? <RegisterPage /> : <Navigate to="/" />}
+          />
+
+           {/* instructors and admins both manage templates */}
+          <Route
+            path="/templates"
+            element={
+              user?.role === "instructor" || user?.role === "admin" ? (
+                <TemplatesPage />
+              ) : (
+                <Navigate to="/" />
+              )
+            }
           />
 
           <Route

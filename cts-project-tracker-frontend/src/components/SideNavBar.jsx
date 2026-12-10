@@ -54,6 +54,14 @@ export default function SideNavBar({ isOpen, onClose }) {
             >
               Rosters
             </NavLink>
+
+            <NavLink
+              to="/templates"
+              className="side-nav-bar-link"
+              onClick={onClose}
+            >
+              Templates
+            </NavLink>
           </>
         )}
 
@@ -61,12 +69,21 @@ export default function SideNavBar({ isOpen, onClose }) {
         {user?.role === "instructor" && (
           <>
             <p className="side-nav-bar-label">INSTRUCTOR</p>
+
             <NavLink
               to="/rosters"
               className="side-nav-bar-link"
               onClick={onClose}
             >
               Rosters
+            </NavLink>
+
+            <NavLink
+              to="/templates"
+              className="side-nav-bar-link"
+              onClick={onClose}
+            >
+              Templates
             </NavLink>
           </>
         )}

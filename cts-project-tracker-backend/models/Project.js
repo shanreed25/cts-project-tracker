@@ -21,7 +21,7 @@ const projectSchema = new Schema({
     personal = the owner's own project (everything that exists today)
     template = an instructor's or admin's master copy
     assigned = one student's copy of a template (built in a later slice)
-  */ 
+  */
   type: {
     type: String,
     enum: {

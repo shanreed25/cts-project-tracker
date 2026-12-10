@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import useFetch from "../hooks/useFetch.js";
 import { getPercent } from "../utils/progress.js";
 import NewProjectForm from "../components/NewProjectForm";
+import AssignedProjects from "../components/AssignedProjects";
 import "../styles/HomePage.css";
 
 function HomePage() {
@@ -83,6 +84,9 @@ function HomePage() {
       {/* <h1 className="home-title">Welcome, {user.username}</h1> */}
 
       <NewProjectForm onProjectCreated={handleProjectCreated} />
+
+      {/* only students get assigned copies (the route is student only) */}
+      {user.role === "student" && <AssignedProjects />}
 
       <div className="home-heading-row">
         <h2 className="home-heading">My projects</h2>

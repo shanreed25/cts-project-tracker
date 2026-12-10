@@ -2,7 +2,11 @@ import express from "express";
 import Task from "../../models/Task.js";
 import Project from "../../models/Project.js";
 import { authMiddleware } from "../../utils/auth.js";
-import { canManageProject } from "../../utils/permissions.js";
+import {
+  canManageProject,
+  canViewProject,
+  isAssignedStudent,
+} from "../../utils/permissions.js";
 
 const router = express.Router();
 
@@ -18,8 +22,8 @@ router.get("/projects/:projectId/tasks", async (req, res) => {
     return;
   }
 
-  // owner only for personal projects, creator or admin for templates
-  if (!canManageProject(project, req.user)) {
+  // anyone who can manage the project, plus the student a copy is assigned to
+  if (!canViewProject(project, req.user)) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });
@@ -74,8 +78,11 @@ router.put("/tasks/:taskId", async (req, res) => {
     return;
   }
 
-  // owner only for personal projects, creator or admin for templates
-  if (!canManageProject(project, req.user)) {
+  const canManage = canManageProject(project, req.user);
+  const isStudent = isAssignedStudent(project, req.user);
+
+  // neither the manager nor the assigned student: no access
+  if (!canManage && !isStudent) {
     res
       .status(403)
       .json({ message: "You do not have permission to access this project" });
@@ -84,8 +91,15 @@ router.put("/tasks/:taskId", async (req, res) => {
 
   const { title, description, status } = req.body;
 
-  if (title !== undefined) task.title = title;
-  if (description !== undefined) task.description = description;
+  /*
+    a student works through their copy by changing status only;
+    title and description come from the template, so a student's are ignored
+  */
+  if (!isStudent) {
+    if (title !== undefined) task.title = title;
+    if (description !== undefined) task.description = description;
+  }
+
   if (status !== undefined) task.status = status;
 
   await task.save();

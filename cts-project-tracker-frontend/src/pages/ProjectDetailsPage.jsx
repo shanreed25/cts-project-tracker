@@ -7,6 +7,7 @@ import EditProjectModal from "../components/EditProjectModal";
 import { useAuth } from "../context/AuthContext";
 import { getPercent } from "../utils/progress.js";
 import { STATUSES, STATUS_KEYS } from "../utils/constants.js";
+import AssignTemplateForm from "../components/AssignTemplateForm";
 import "../styles/ProjectDetailsPage.css";
 
 function ProjectDetailsPage() {
@@ -14,7 +15,7 @@ function ProjectDetailsPage() {
   useParams reads the :id part of the URL /projects/:id
   */
   const { id } = useParams();
-  const { token } = useAuth();
+  const { user, token } = useAuth();
   const navigate = useNavigate();
 
   const [project, setProject] = useState(null);
@@ -153,6 +154,16 @@ function ProjectDetailsPage() {
   */
   const backPath = isTemplate ? "/templates" : "/";
 
+  // a copy of a template, assigned to one student through a roster
+  const isCopy = project.type === "assigned";
+
+  /*
+    true when the logged in student is the one this copy is assigned to.
+    they work through it by changing task status only, so every other control is hidden
+    (the backend refuses those requests anyway)
+  */
+  const isStudentCopy = isCopy && project.assignedTo === user._id;
+
   const doneTasksCount = tasks.filter((task) => task.status === "Done").length;
 
   const percent = getPercent(doneTasksCount, tasks.length);
@@ -166,6 +177,16 @@ function ProjectDetailsPage() {
       {/* ================================ Project Info ================================= */}
       <h1 className="details-title">{project.name}</h1>
       <p className="details-description">{project.description}</p>
+
+      {/*
+        GET /api/projects/:id populates the roster, so a copy shows its class name.
+        ?. covers a roster that was deleted (populate gives null)
+      */}
+      {isCopy && (
+        <p className="details-progress-count">
+          Class: {project.roster?.name ?? "no class"}
+        </p>
+      )}
 
       {isTemplate ? (
         // a short label instead of the progress bar
@@ -200,29 +221,32 @@ function ProjectDetailsPage() {
         </>
       )}
 
-      <div className="details-actions">
-        <button
-          className="btn btn-secondary"
-          type="button"
-          onClick={() => setIsEditing(true)}
-          disabled={deleting}
-        >
-          {isTemplate ? "Edit template" : "Edit project"}
-        </button>
+      {/* a student cannot edit or delete their copy */}
+      {!isStudentCopy && (
+        <div className="details-actions">
+          <button
+            className="btn btn-secondary"
+            type="button"
+            onClick={() => setIsEditing(true)}
+            disabled={deleting}
+          >
+            {isTemplate ? "Edit template" : "Edit project"}
+          </button>
 
-        <button
-          className="btn btn-secondary details-delete-btn"
-          type="button"
-          onClick={handleDeleteProject}
-          disabled={deleting}
-        >
-          {deleting
-            ? "Deleting..."
-            : isTemplate
-              ? "Delete template"
-              : "Delete project"}
-        </button>
-      </div>
+          <button
+            className="btn btn-secondary details-delete-btn"
+            type="button"
+            onClick={handleDeleteProject}
+            disabled={deleting}
+          >
+            {deleting
+              ? "Deleting..."
+              : isTemplate
+                ? "Delete template"
+                : "Delete project"}
+          </button>
+        </div>
+      )}
 
       {deleteError && (
         <p className="state-error" role="alert">
@@ -239,7 +263,13 @@ function ProjectDetailsPage() {
       )}
 
       {/* ================================ Task Form and List ================================= */}
-      <NewTaskForm projectId={project._id} onTaskCreated={handleTaskCreated} />
+      {/* only a template can be assigned; personal projects never show this */}
+      {isTemplate && <AssignTemplateForm templateId={project._id} />}
+
+      {/* a copy's tasks come from the template, so a student cannot add any */}
+      {!isStudentCopy && (
+        <NewTaskForm projectId={project._id} onTaskCreated={handleTaskCreated} />
+      )}
 
       <h2 className="details-tasks-heading">Tasks</h2>
 
@@ -287,6 +317,7 @@ function ProjectDetailsPage() {
                       <TaskItem
                         key={task._id}
                         task={task}
+                        canEdit={!isStudentCopy} // a student only changes status on their copy
                         onTaskUpdated={handleTaskUpdated}
                         onTaskDeleted={handleTaskDeleted}
                       />

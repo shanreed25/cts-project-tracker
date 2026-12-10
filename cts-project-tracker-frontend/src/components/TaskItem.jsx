@@ -5,7 +5,18 @@ import EditTaskModal from "./EditTaskModal";
 import { useAuth } from "../context/AuthContext";
 import "../styles/TaskItem.css";
 
-function TaskItem({ task, onTaskUpdated, onTaskDeleted, showStatus = true }) {
+/*
+  showStatus: false on templates (no status dropdown)
+  canEdit: false on a student's assigned copy (no Edit or Delete, status only)
+  both default to true, so personal projects work as before
+*/
+function TaskItem({
+  task,
+  onTaskUpdated,
+  onTaskDeleted,
+  showStatus = true,
+  canEdit = true,
+}) {
   const { token } = useAuth();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,23 +105,27 @@ function TaskItem({ task, onTaskUpdated, onTaskDeleted, showStatus = true }) {
           </>
         )}
 
-        <button
-          className="btn-text"
-          type="button"
-          onClick={() => setIsEditing(true)}
-          disabled={busy}
-        >
-          Edit
-        </button>
+        {canEdit && (
+          <>
+            <button
+              className="btn-text"
+              type="button"
+              onClick={() => setIsEditing(true)}
+              disabled={busy}
+            >
+              Edit
+            </button>
 
-        <button
-          className="btn-text btn-text-danger"
-          type="button"
-          onClick={handleDelete}
-          disabled={busy}
-        >
-          Delete
-        </button>
+            <button
+              className="btn-text btn-text-danger"
+              type="button"
+              onClick={handleDelete}
+              disabled={busy}
+            >
+              Delete
+            </button>
+          </>
+        )}
       </div>
 
       {error && (

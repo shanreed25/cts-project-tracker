@@ -53,7 +53,15 @@ function TaskItem({
      window.confirm shows the browser's confirm pop up
      with OK/Cancel options and returns true or false
      */
-    if (!window.confirm(`Delete "${task.title}"?`)) {
+    /*
+      only template tasks pass showStatus={false}, and deleting one
+      also deletes it from every student's copy, so the warning says so
+    */
+    const confirmMessage = showStatus
+      ? `Delete "${task.title}"?`
+      : `Delete "${task.title}"?\n\nIt will also be deleted from every student's copy of this template, along with their progress on it.`;
+
+    if (!window.confirm(confirmMessage)) {
       return;
     }
 

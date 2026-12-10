@@ -101,6 +101,19 @@ router.put("/:id", async (req, res) => {
 
   await project.save();
 
+  /*
+    a renamed or redescribed template passes the change on to every
+    student's copy of it. project.name and project.description are read
+    after save, so they are the trimmed values that passed validation.
+    plain equality in the filter, so no mongoose.trusted needed
+  */
+  if (project.type === "template") {
+    await Project.updateMany(
+      { type: "assigned", template: project._id },
+      { name: project.name, description: project.description },
+    );
+  }
+
   res.json(project);
 });
 

@@ -95,6 +95,9 @@ function ProjectDetailsPage() {
   // creates a new array without the matching task
   function handleTaskDeleted(taskId) {
     setTasks((prev) => prev.filter((task) => task._id !== taskId));
+
+    // on a template the task was also deleted from every copy, so reload the totals
+    setProgressKey((k) => k + 1);
   }
 
   //=========================PROJECT HANDLERS================================

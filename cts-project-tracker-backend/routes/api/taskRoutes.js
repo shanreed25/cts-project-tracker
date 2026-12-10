@@ -131,6 +131,25 @@ router.put("/tasks/:taskId", async (req, res) => {
   if (status !== undefined) task.status = status;
 
   await task.save();
+
+  /*
+    an edited title or description on a template task is copied to the same task
+    in every student's copy (the copies point back to it with sourceTask).
+    only title and description are set, so each student's status stays as it was.
+    task.title and task.description are read after save, so they are the
+    trimmed values that already passed the model's validation
+  */
+  if (
+    project.type === "template" &&
+    (title !== undefined || description !== undefined)
+  ) {
+    // plain equality on sourceTask, so no mongoose.trusted needed
+    await Task.updateMany(
+      { sourceTask: task._id },
+      { title: task.title, description: task.description },
+    );
+  }
+
   res.json(task);
 });
 
@@ -157,6 +176,17 @@ router.delete("/tasks/:taskId", async (req, res) => {
       .status(403)
       .json({ message: "You do not have permission to access this project" });
     return;
+  }
+
+  /*
+    a template task is also deleted from every student's copy
+    (the copies point back to it with sourceTask).
+    the copies go first, so if this fails the template task is still there
+    and deleting it again cleans up the rest.
+    plain equality on sourceTask, so no mongoose.trusted needed
+  */
+  if (project.type === "template") {
+    await Task.deleteMany({ sourceTask: task._id });
   }
 
   await task.deleteOne();

@@ -65,15 +65,36 @@ router.get("/", async (req, res) => {
 
 /*
   POST /api/templates/:id/assign
-  body: { rosterId }
-  makes one copy of the template and its tasks for every student in the roster.
+  body: { rosterId, studentIds }
+  studentIds is optional: an array of ids of students in that roster.
+  without it, every student in the roster gets a copy (the original behavior).
+  makes one copy of the template and its tasks for each chosen student.
   students who already have a copy of this template from this roster are skipped
 */
 router.post("/:id/assign", async (req, res) => {
-  const { rosterId } = req.body;
+  const { rosterId, studentIds } = req.body;
 
   if (typeof rosterId !== "string") {
     return res.status(400).json({ message: "rosterId must be an id" });
+  }
+
+  /*
+    studentIds can be left out, but if it is sent it must be
+    a non-empty array of strings (checked before any database work)
+  */
+  if (studentIds !== undefined) {
+    if (
+      !Array.isArray(studentIds) ||
+      !studentIds.every((id) => typeof id === "string")
+    ) {
+      return res
+        .status(400)
+        .json({ message: "studentIds must be an array of ids" });
+    }
+
+    if (studentIds.length === 0) {
+      return res.status(400).json({ message: "Choose at least one student" });
+    }
   }
 
   // an invalid id throws a CastError, which errorHandler turns into a 400
@@ -115,13 +136,44 @@ router.post("/:id/assign", async (req, res) => {
     (a student promoted to instructor stays in roster.students until an admin edits it).
     $in needs mongoose.trusted because sanitizeFilter is on
   */
-  const students = await User.find({
+  const rosterStudents = await User.find({
     _id: mongoose.trusted({ $in: roster.students }),
     role: "student",
   });
 
-  if (students.length === 0) {
+  if (rosterStudents.length === 0) {
     return res.status(400).json({ message: "This roster has no students" });
+  }
+
+  // the whole roster, unless studentIds narrows it down
+  let students = rosterStudents;
+
+  if (studentIds !== undefined) {
+    // the roster's member ids as strings, so .has() can compare them with the body's strings
+    const memberIds = new Set(roster.students.map((id) => id.toString()));
+
+    /*
+      every chosen id must be a member of this roster,
+      so an instructor cannot reach students in rosters they do not teach
+    */
+    if (!studentIds.every((id) => memberIds.has(id))) {
+      return res
+        .status(400)
+        .json({ message: "Every chosen student must be in this roster" });
+    }
+
+    // keep only the chosen members who still have the student role
+    const chosenIds = new Set(studentIds);
+    students = rosterStudents.filter((student) =>
+      chosenIds.has(student._id.toString()),
+    );
+
+    // a member promoted to instructor is dropped above, so this can still be empty
+    if (students.length === 0) {
+      return res
+        .status(400)
+        .json({ message: "None of the chosen users are students anymore" });
+    }
   }
 
   // copies of this template already made through this roster (plain equality, no trusted needed)

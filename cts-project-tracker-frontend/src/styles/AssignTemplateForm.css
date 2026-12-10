@@ -1,0 +1,11 @@
+/* removes the browser's default fieldset box so it matches the rest of the form */
+.assign-students {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* a little space between the students in the list */
+.assign-student {
+  padding: 0.25rem 0;
+}
